@@ -1014,3 +1014,126 @@ body.high-contrast .hud-btn.is-active {
   border-color: var(--spec-emerald);
   background: rgba(52, 211, 153, 0.22);
 }
+
+/* Phase 19: Automated Test Suite Dashboard */
+.test-suite-content {
+  max-width: 780px;
+  width: min(94%, 780px);
+  max-height: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ts-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ts-pill-pass strong {
+  color: var(--spec-emerald);
+}
+
+.ts-pill-fail strong {
+  color: #fb7185;
+}
+
+.ts-pill-inconclusive strong {
+  color: var(--spec-amber);
+}
+
+.ts-actions {
+  margin-top: 0.1rem;
+}
+
+.ts-results {
+  width: 100%;
+  max-height: 290px;
+  overflow-y: auto;
+  text-align: left;
+  background: rgba(5, 11, 22, 0.72);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ts-empty {
+  margin: 0.75rem 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ts-item {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 5px;
+  background: rgba(15, 25, 45, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  font-size: 0.75rem;
+}
+
+.ts-cat {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--spec-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ts-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+}
+
+.ts-badge.is-pass {
+  color: var(--spec-emerald);
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+}
+
+.ts-badge.is-fail {
+  color: #fb7185;
+  background: rgba(251, 113, 133, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+}
+
+.ts-badge.is-inconclusive {
+  color: var(--spec-amber);
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+}
+
+.ts-name {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ts-time {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.ts-detail {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.ts-detail.is-fail {
+  color: #fda4af;
+}

@@ -13,6 +13,7 @@
   <script defer src="js/input.js"></script>
   <script defer src="js/storage.js"></script>
   <script defer src="js/sandbox.js"></script>
+  <script defer src="js/tests.js"></script>
   <script defer src="js/game.js"></script>
 </head>
 <body>
@@ -103,6 +104,7 @@
             <div class="title-actions complete-actions">
               <button type="button" class="btn-secondary btn-danger" id="btn-reset-progress">RESET PROGRESS</button>
               <button type="button" class="btn-secondary" id="btn-sandbox">SANDBOX EDITOR</button>
+              <button type="button" class="btn-secondary" id="btn-test-suite">TEST SUITE</button>
               <button type="button" class="btn-primary" id="btn-start">START MISSION</button>
             </div>
             <p class="controls-hint">
@@ -160,6 +162,28 @@
             <div class="title-actions complete-actions">
               <button type="button" class="btn-secondary" id="btn-reset-cancel">CANCEL</button>
               <button type="button" class="btn-secondary btn-danger" id="btn-reset-confirm">CONFIRM RESET</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automated Test Suite Dashboard Overlay -->
+        <div class="overlay overlay-tests" id="test-suite-screen" role="dialog" aria-modal="true" aria-labelledby="test-suite-title" aria-hidden="true">
+          <div class="title-content test-suite-content">
+            <p class="title-eyebrow">AUTOMATED DIAGNOSTICS</p>
+            <h2 class="brand-title" id="test-suite-title">OPTICS &amp; SOLVABILITY TEST SUITE</h2>
+            <div class="ts-summary" aria-live="polite">
+              <span class="complete-pill">TOTAL <strong id="ts-total">0</strong></span>
+              <span class="complete-pill ts-pill-pass">PASSED <strong id="ts-passed">0</strong></span>
+              <span class="complete-pill ts-pill-fail">FAILED <strong id="ts-failed">0</strong></span>
+              <span class="complete-pill ts-pill-inconclusive">INCONCLUSIVE <strong id="ts-inconclusive">0</strong></span>
+            </div>
+            <div class="title-actions complete-actions ts-actions">
+              <button type="button" class="btn-primary" id="btn-ts-run-all">RUN ALL TESTS</button>
+              <button type="button" class="btn-secondary" id="btn-ts-rerun-failed" disabled>RERUN FAILED</button>
+              <button type="button" class="btn-secondary" id="btn-ts-close">CLOSE</button>
+            </div>
+            <div class="ts-results" id="ts-results" role="region" aria-label="Test Results">
+              <p class="ts-empty">Click &ldquo;RUN ALL TESTS&rdquo; to execute optics, campaign, solvability, storage, and sandbox checks.</p>
             </div>
           </div>
         </div>

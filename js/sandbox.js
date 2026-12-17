@@ -15,6 +15,7 @@ class SandboxManager {
     this.dragOffsetX = 0;
     this.dragOffsetY = 0;
     this.blueprint = this.createDefaultChamber();
+    this.maxImportBytes = 65536;
   }
 
   createDefaultChamber() {
@@ -123,6 +124,120 @@ class SandboxManager {
     }
   }
 
+  isInBounds(x, y) {
+    return (
+      Number.isFinite(x) &&
+      Number.isFinite(y) &&
+      x >= 0 &&
+      x <= GAME_CONFIG.canvas.width &&
+      y >= 0 &&
+      y <= GAME_CONFIG.canvas.height
+    );
+  }
+
+  canPlaytest(bp = this.blueprint) {
+    return Boolean(bp && Array.isArray(bp.targets) && bp.targets.length > 0);
+  }
+
+  validateBlueprintData(parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { valid: false, reason: 'Saved chamber data is invalid.', blueprint: null };
+    }
+
+    const next = this.createEmptyChamber();
+    const warnings = [];
+
+    if (parsed.emitter && this.isInBounds(parsed.emitter.x, parsed.emitter.y)) {
+      next.emitter = {
+        x: parsed.emitter.x,
+        y: parsed.emitter.y,
+        angle: Number.isFinite(parsed.emitter.angle) ? parsed.emitter.angle : 0,
+      };
+    } else if (parsed.emitter) {
+      warnings.push('Emitter coordinates out of bounds; reset to default.');
+    }
+
+    if (Array.isArray(parsed.targets)) {
+      next.targets = parsed.targets
+        .filter((t) => t && this.isInBounds(t.x, t.y))
+        .map((t) => ({
+          x: t.x,
+          y: t.y,
+          radius: Number.isFinite(t.radius) && t.radius > 0 ? Math.min(80, t.radius) : 24,
+        }));
+      if (next.targets.length !== parsed.targets.length) {
+        warnings.push('Filtered invalid or out-of-bounds target(s).');
+      }
+    }
+
+    if (Array.isArray(parsed.nodes)) {
+      const validTypes = new Set(['mirror', 'splitter', 'relay', 'amplifier']);
+      next.nodes = parsed.nodes
+        .filter((n) => n && validTypes.has(n.type) && this.isInBounds(n.x, n.y))
+        .map((n) => ({
+          type: n.type,
+          x: n.x,
+          y: n.y,
+          angle: Number.isFinite(n.angle) ? n.angle : 0,
+          ...(n.rotatable === false ? { rotatable: false } : {}),
+        }));
+      if (next.nodes.length !== parsed.nodes.length) {
+        warnings.push('Filtered unsupported or out-of-bounds optical node(s).');
+      }
+    }
+
+    if (Array.isArray(parsed.walls)) {
+      next.walls = parsed.walls
+        .filter((w) => w && this.isInBounds(w.x, w.y))
+        .map((w) => ({
+          x: w.x,
+          y: w.y,
+          w: Number.isFinite(w.w) && w.w > 0 ? w.w : 26,
+          h: Number.isFinite(w.h) && w.h > 0 ? w.h : 120,
+        }));
+      if (next.walls.length !== parsed.walls.length) {
+        warnings.push('Filtered invalid or out-of-bounds wall(s).');
+      }
+    }
+
+    if (Array.isArray(parsed.filters)) {
+      next.filters = parsed.filters
+        .filter((f) => f && this.isInBounds(f.x, f.y) && Boolean(GAME_CONFIG.filters[f.color]))
+        .map((f) => ({
+          x: f.x,
+          y: f.y,
+          w: Number.isFinite(f.w) && f.w > 0 ? f.w : 18,
+          h: Number.isFinite(f.h) && f.h > 0 ? f.h : 80,
+          color: f.color,
+        }));
+      if (next.filters.length !== parsed.filters.length) {
+        warnings.push('Filtered invalid or out-of-bounds chromatic filter(s).');
+      }
+    }
+
+    next.id = 'custom';
+    return { valid: true, reason: '', warnings, blueprint: next };
+  }
+
+  importChamberJson(raw) {
+    if (typeof raw !== 'string' || raw.length === 0) {
+      return { ok: false, reason: 'No saved custom chamber found.', blueprint: null };
+    }
+    if (raw.length > this.maxImportBytes) {
+      return { ok: false, reason: 'Chamber data exceeds maximum allowed size.', blueprint: null };
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const checked = this.validateBlueprintData(parsed);
+      if (!checked.valid) {
+        return { ok: false, reason: checked.reason, blueprint: null };
+      }
+      return { ok: true, warnings: checked.warnings, blueprint: checked.blueprint };
+    } catch {
+      return { ok: false, reason: 'Could not parse saved chamber.', blueprint: null };
+    }
+  }
+
   loadChamber() {
     try {
       if (!window.localStorage) {
@@ -134,59 +249,12 @@ class SandboxManager {
         this.game.setSandboxStatus('No saved custom chamber found.');
         return false;
       }
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') {
-        this.game.setSandboxStatus('Saved chamber data is invalid.');
+      const result = this.importChamberJson(raw);
+      if (!result.ok) {
+        this.game.setSandboxStatus(result.reason);
         return false;
       }
-      const next = this.createEmptyChamber();
-      if (parsed.emitter && Number.isFinite(parsed.emitter.x) && Number.isFinite(parsed.emitter.y)) {
-        next.emitter = {
-          x: parsed.emitter.x,
-          y: parsed.emitter.y,
-          angle: Number.isFinite(parsed.emitter.angle) ? parsed.emitter.angle : 0,
-        };
-      }
-      if (Array.isArray(parsed.targets)) {
-        next.targets = parsed.targets
-          .filter((t) => t && Number.isFinite(t.x) && Number.isFinite(t.y))
-          .map((t) => ({ x: t.x, y: t.y, radius: Number.isFinite(t.radius) ? t.radius : 24 }));
-      }
-      if (Array.isArray(parsed.nodes)) {
-        const validTypes = new Set(['mirror', 'splitter', 'relay', 'amplifier']);
-        next.nodes = parsed.nodes
-          .filter((n) => n && validTypes.has(n.type) && Number.isFinite(n.x) && Number.isFinite(n.y))
-          .map((n) => ({
-            type: n.type,
-            x: n.x,
-            y: n.y,
-            angle: Number.isFinite(n.angle) ? n.angle : 0,
-            ...(n.rotatable === false ? { rotatable: false } : {}),
-          }));
-      }
-      if (Array.isArray(parsed.walls)) {
-        next.walls = parsed.walls
-          .filter((w) => w && Number.isFinite(w.x) && Number.isFinite(w.y))
-          .map((w) => ({
-            x: w.x,
-            y: w.y,
-            w: Number.isFinite(w.w) ? w.w : 26,
-            h: Number.isFinite(w.h) ? w.h : 120,
-          }));
-      }
-      if (Array.isArray(parsed.filters)) {
-        next.filters = parsed.filters
-          .filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y) && GAME_CONFIG.filters[f.color])
-          .map((f) => ({
-            x: f.x,
-            y: f.y,
-            w: Number.isFinite(f.w) ? f.w : 18,
-            h: Number.isFinite(f.h) ? f.h : 80,
-            color: f.color,
-          }));
-      }
-
-      this.blueprint = next;
+      this.blueprint = result.blueprint;
       this.selectedItem = null;
       this.game.syncSandboxPreview();
       this.game.setSandboxStatus('Loaded saved custom chamber.');

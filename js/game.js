@@ -77,12 +77,24 @@ class HydraSpectroscope {
     this.sbPlaytestBtn = document.getElementById('btn-sb-playtest');
     this.sbExitBtn = document.getElementById('btn-sb-exit');
 
+    this.testSuiteBtn = document.getElementById('btn-test-suite');
+    this.testSuiteScreen = document.getElementById('test-suite-screen');
+    this.tsTotalEl = document.getElementById('ts-total');
+    this.tsPassedEl = document.getElementById('ts-passed');
+    this.tsFailedEl = document.getElementById('ts-failed');
+    this.tsInconclusiveEl = document.getElementById('ts-inconclusive');
+    this.tsRunAllBtn = document.getElementById('btn-ts-run-all');
+    this.tsRerunFailedBtn = document.getElementById('btn-ts-rerun-failed');
+    this.tsCloseBtn = document.getElementById('btn-ts-close');
+    this.tsResultsEl = document.getElementById('ts-results');
+
     this.sound = new SoundEngine();
     this.particles = new ParticleSystem(GAME_CONFIG.engine.maxParticles);
     this.renderer = new StageRenderer(this.ctx);
     this.input = new InputManager(this.canvas, this);
     this.storage = new StorageManager(GAME_CONFIG.engine.storageKey, LEVELS);
     this.sandbox = new SandboxManager(this);
+    this.testRunner = typeof HydraTestSuite !== 'undefined' ? HydraTestSuite.createRunner() : null;
     this.isPlaytestingCustom = false;
 
     this.state = GameState.LOADING;
@@ -389,6 +401,18 @@ class HydraSpectroscope {
         this.sound.playMenuClick();
         this.openSandbox();
       });
+    }
+    if (this.testSuiteBtn) {
+      this.testSuiteBtn.addEventListener('click', () => this.openTestSuite());
+    }
+    if (this.tsRunAllBtn) {
+      this.tsRunAllBtn.addEventListener('click', () => this.runAllTests());
+    }
+    if (this.tsRerunFailedBtn) {
+      this.tsRerunFailedBtn.addEventListener('click', () => this.runFailedTests());
+    }
+    if (this.tsCloseBtn) {
+      this.tsCloseBtn.addEventListener('click', () => this.closeTestSuite(true));
     }
     if (this.sandboxToolbar) {
       const toolBtns = this.sandboxToolbar.querySelectorAll('[data-tool]');
@@ -811,6 +835,7 @@ class HydraSpectroscope {
     this.titleScreen.classList.add('is-active');
     this.titleScreen.setAttribute('aria-hidden', 'false');
     this.closeResetConfirm(false);
+    this.closeTestSuite(false);
     this.sound.setAmbientMode('menu');
     this.buildLevelSelector();
     this.input.updateCursor();
@@ -818,6 +843,7 @@ class HydraSpectroscope {
 
   startLevel(index) {
     this.isPlaytestingCustom = false;
+    this.closeTestSuite(false);
     if (this.sandboxToolbar) {
       this.sandboxToolbar.classList.remove('is-active');
       this.sandboxToolbar.setAttribute('aria-hidden', 'true');
@@ -884,6 +910,7 @@ class HydraSpectroscope {
 
   openSandbox() {
     this.isPlaytestingCustom = false;
+    this.closeTestSuite(false);
     this.state = GameState.SANDBOX;
     this.input.reset();
     this.particles.clear();
@@ -1089,6 +1116,87 @@ class HydraSpectroscope {
     this.completeScreen.setAttribute('aria-hidden', 'false');
     this.updateHud();
     this.input.updateCursor();
+  }
+
+  openTestSuite() {
+    if (this.state !== GameState.TITLE || !this.testSuiteScreen) return;
+    this.sound.playMenuClick();
+    this.testSuiteScreen.classList.add('is-active');
+    this.testSuiteScreen.setAttribute('aria-hidden', 'false');
+    if (this.tsRunAllBtn) {
+      this.tsRunAllBtn.focus();
+    }
+  }
+
+  closeTestSuite(playSound = true) {
+    if (!this.testSuiteScreen) return;
+    const wasOpen = this.testSuiteScreen.classList.contains('is-active');
+    if (!wasOpen) return;
+    if (playSound) {
+      this.sound.playMenuClick();
+    }
+    this.testSuiteScreen.classList.remove('is-active');
+    this.testSuiteScreen.setAttribute('aria-hidden', 'true');
+    if (playSound && this.testSuiteBtn) {
+      this.testSuiteBtn.focus();
+    }
+  }
+
+  runAllTests() {
+    if (!this.testRunner) return;
+    this.sound.playMenuClick();
+    const summary = this.testRunner.runAll();
+    this.renderTestSummary(summary);
+  }
+
+  runFailedTests() {
+    if (!this.testRunner) return;
+    this.sound.playMenuClick();
+    const summary = this.testRunner.runFailed();
+    this.renderTestSummary(summary);
+  }
+
+  renderTestSummary(summary) {
+    if (this.tsTotalEl) this.tsTotalEl.textContent = String(summary.total);
+    if (this.tsPassedEl) this.tsPassedEl.textContent = String(summary.passed);
+    if (this.tsFailedEl) this.tsFailedEl.textContent = String(summary.failed);
+    if (this.tsInconclusiveEl) this.tsInconclusiveEl.textContent = String(summary.inconclusive);
+    if (this.tsRerunFailedBtn) {
+      this.tsRerunFailedBtn.disabled = summary.failed === 0 && summary.inconclusive === 0;
+    }
+    if (!this.tsResultsEl) return;
+
+    const escapeHtml = (str) =>
+      String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    this.tsResultsEl.innerHTML = summary.results
+      .map((item) => {
+        const badgeClass =
+          item.status === 'pass'
+            ? 'is-pass'
+            : item.status === 'inconclusive'
+              ? 'is-inconclusive'
+              : 'is-fail';
+        const statusLabel =
+          item.status === 'pass'
+            ? 'PASS'
+            : item.status === 'inconclusive'
+              ? 'INCONCLUSIVE'
+              : 'FAIL';
+        return `
+          <div class="ts-item">
+            <span class="ts-cat">${escapeHtml(item.category)}</span>
+            <span class="ts-badge ${badgeClass}">${statusLabel}</span>
+            <span class="ts-name">${escapeHtml(item.name)}</span>
+            <span class="ts-time">${item.durationMs.toFixed(1)}ms</span>
+            <span class="ts-detail ${badgeClass}">${escapeHtml(item.detail)}</span>
+          </div>
+        `;
+      })
+      .join('');
   }
 
   loop(timestamp) {

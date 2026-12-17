@@ -161,6 +161,14 @@ class InputManager {
         return;
       }
       if (
+        game.state === GameState.TITLE &&
+        game.testSuiteScreen &&
+        game.testSuiteScreen.classList.contains('is-active')
+      ) {
+        game.closeTestSuite(true);
+        return;
+      }
+      if (
         game.state === GameState.PLAYING ||
         game.state === GameState.PAUSED ||
         game.state === GameState.LEVEL_COMPLETE

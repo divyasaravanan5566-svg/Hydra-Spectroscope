@@ -22,6 +22,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 - **Accessibility & Touch Polish:** Toggleable Reduced-Motion mode (`prefers-reduced-motion` aware) and Colorblind / High-Contrast Spectral mode (`COLOR: STD / HC` with distinct beam patterns and symbols), keyboard focus outlines, touch drag, and mobile `±15°` nudge controls.
 - **Persistence & Progress Summary:** Level-select progress bar (`chambers`, `stars`, `completion %`), per-chamber status (`COMPLETED` / `UNLOCKED` / `LOCKED`) with best times/moves/stars, and a safe **RESET PROGRESS** confirmation dialog that erases chamber records while preserving audio and accessibility settings.
 - **Custom Chamber Sandbox / Editor:** Build, move, rotate, delete, save, load, clear, and playtest custom optical puzzles (`SOURCE`, `MIRROR`, `SPLITTER`, `RED`/`GREEN`/`BLUE` filters, `RELAY`, `AMP`, `TARGET`, and `WALL`) in an isolated `localStorage` slot (`hydra_spectroscope_save_v1_custom`) without affecting campaign progress.
+- **Automated Optics & Solvability Test Suite:** Built-in diagnostics dashboard (`TEST SUITE` on the main menu) validating optical mechanics, all 8 campaign chamber schemas, bounded solvability verification, isolated storage persistence, and sandbox validation.
 
 ## Controls
 
@@ -52,6 +53,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 │   ├── input.js     # Keyboard, mouse, pointer, and wheel input manager
 │   ├── storage.js   # Safe localStorage persistence and schema validation
 │   ├── sandbox.js   # Custom chamber sandbox editor, placement, and isolated save/load
+│   ├── tests.js     # Automated optics, campaign, solvability, storage, and sandbox tests
 │   └── game.js      # Main game controller, fixed-timestep loop, and orchestration
 └── README.md        # Project documentation
 ```
@@ -59,3 +61,15 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 ## Running Locally
 
 Open `index.html` directly in any modern web browser, or serve the folder with any static HTTP server.
+
+## Automated Test Suite
+
+1. **Open the Test Dashboard:** From the main menu, click **TEST SUITE** (press `Esc` or **CLOSE** to return).
+2. **Run Tests:** Click **RUN ALL TESTS** to execute all checks across **Optics**, **Campaign**, **Solvability**, **Storage**, and **Sandbox** categories, or click **RERUN FAILED** to re-execute any failed or inconclusive tests.
+3. **Understanding Results:**
+   - **PASS** — Assertion or reachability check succeeded.
+   - **FAIL** — Assertion failed or schema/collision check detected a defect.
+   - **INCONCLUSIVE** — Verification could not complete within the configured search budget or environment capability (for example, `localStorage` disabled).
+4. **Current Limitations:**
+   - Solvability verification uses a bounded `2500`-trace priority-guided search in `15°` increments across sampled moving-shutter phases; chambers exceeding that budget are reported as `INCONCLUSIVE` rather than falsely marked solved.
+   - Storage persistence tests use isolated temporary `localStorage` keys and require browser `localStorage` access.
