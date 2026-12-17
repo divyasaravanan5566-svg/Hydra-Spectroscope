@@ -827,3 +827,30 @@ body.reduced-motion .btn-secondary:hover {
     animation: none;
   }
 }
+
+/* High-Contrast / Colorblind Spectral Mode */
+body.high-contrast {
+  --border-subtle: rgba(255, 255, 255, 0.48);
+  --text-primary: #ffffff;
+  --text-muted: #e2e8f0;
+}
+
+body.high-contrast .game-container,
+body.high-contrast .title-content,
+body.high-contrast .hud-btn,
+body.high-contrast .level-card,
+body.high-contrast .complete-pill,
+body.high-contrast .hint-panel {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+body.high-contrast .level-card.is-selected {
+  border-width: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+body.high-contrast .hud-btn.is-active {
+  border-color: #fde047;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.16);
+}

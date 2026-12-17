@@ -19,6 +19,7 @@ class HydraSpectroscope {
     this.soundBtn = document.getElementById('btn-sound');
     this.volumeSlider = document.getElementById('volume-slider');
     this.motionBtn = document.getElementById('btn-motion');
+    this.contrastBtn = document.getElementById('btn-contrast');
     this.hintBtn = document.getElementById('btn-hint');
     this.undoBtn = document.getElementById('btn-undo');
     this.hintPanel = document.getElementById('hint-panel');
@@ -89,6 +90,7 @@ class HydraSpectroscope {
     this._lastHudKey = '';
     this.dpr = 1;
     this._resizeRaf = 0;
+    this.highContrast = false;
     this.reducedMotionPref = null;
     this._motionQuery =
       typeof window.matchMedia === 'function'
@@ -127,6 +129,8 @@ class HydraSpectroscope {
 
     this.reducedMotionPref = data.reducedMotion;
     this.applyReducedMotion();
+    this.highContrast = Boolean(data.highContrast);
+    this.applyHighContrast();
   }
 
   saveProgress() {
@@ -137,7 +141,24 @@ class HydraSpectroscope {
       soundEnabled: this.sound.enabled,
       soundVolume: this.sound.volume,
       reducedMotion: this.reducedMotionPref,
+      highContrast: this.highContrast,
     });
+  }
+
+  applyHighContrast() {
+    document.body.classList.toggle('high-contrast', this.highContrast);
+    if (this.contrastBtn) {
+      this.contrastBtn.textContent = this.highContrast ? 'COLOR: HC' : 'COLOR: STD';
+      this.contrastBtn.classList.toggle('is-active', this.highContrast);
+      this.contrastBtn.setAttribute('aria-pressed', String(this.highContrast));
+    }
+  }
+
+  toggleHighContrast() {
+    this.highContrast = !this.highContrast;
+    this.applyHighContrast();
+    this.sound.playMenuClick();
+    this.saveProgress();
   }
 
   isReducedMotion() {
@@ -254,6 +275,9 @@ class HydraSpectroscope {
     }
     if (this.motionBtn) {
       this.motionBtn.addEventListener('click', () => this.toggleReducedMotion());
+    }
+    if (this.contrastBtn) {
+      this.contrastBtn.addEventListener('click', () => this.toggleHighContrast());
     }
     if (this._motionQuery && this._motionQuery.addEventListener) {
       this._motionQuery.addEventListener('change', () => {
@@ -704,6 +728,7 @@ class HydraSpectroscope {
     this.renderer.render({
       dpr: this.dpr,
       reducedMotion: this.isReducedMotion(),
+      highContrast: this.highContrast,
       gameState: this.state,
       selectedLevelIndex: this.selectedLevelIndex,
       activeLevel: this.activeLevel,

@@ -16,8 +16,8 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 - **Responsive Controls:** Mouse drag (with pointer capture), scroll wheel, and full keyboard support.
 - **Procedural Web Audio:** Ambient laboratory drone, rotation ticks, splitter chimes, lock-charging tones, and completion fanfare with mute toggle and master volume slider.
 - **Chamber Telemetry & 3-Star Ratings:** Live move counter (`MOVES / PAR`) in the HUD and completion summary, awarding 1–3 spectral stars based on move efficiency.
-- **Accessibility & Touch Polish:** Toggleable Reduced-Motion mode (`prefers-reduced-motion` aware and saved), keyboard focus outlines, touch drag, and mobile `±15°` nudge controls.
-- **Persistence:** Saves completed chambers, best times, best star ratings, audio preferences, and reduced-motion preference in `localStorage`.
+- **Accessibility & Touch Polish:** Toggleable Reduced-Motion mode (`prefers-reduced-motion` aware) and Colorblind / High-Contrast Spectral mode (`COLOR: STD / HC` with distinct beam patterns and symbols), keyboard focus outlines, touch drag, and mobile `±15°` nudge controls.
+- **Persistence:** Saves completed chambers, best times, best star ratings, audio preferences, reduced-motion, and high-contrast mode in `localStorage`.
 
 ## Controls
 

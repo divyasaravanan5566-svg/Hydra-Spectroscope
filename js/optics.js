@@ -38,6 +38,7 @@ const OpticsEngine = {
         intensity: 1,
         spectrum: initialSpectrum,
         color: null,
+        channel: 'base',
       },
     ];
 
@@ -64,6 +65,7 @@ const OpticsEngine = {
         endDist,
         intensity: ray.intensity,
         beamColor: ray.color || level.beamColor,
+        channel: ray.channel || 'base',
         targetRef: hit.type === 'target' ? hit.target : null,
       });
 
@@ -109,6 +111,7 @@ const OpticsEngine = {
             intensity: ray.intensity * GAME_CONFIG.optics.mirrorReflectance,
             spectrum: ray.spectrum,
             color: ray.color,
+            channel: ray.channel,
           });
         }
       } else if (hit.type === 'filter') {
@@ -128,6 +131,7 @@ const OpticsEngine = {
             intensity: ray.intensity * GAME_CONFIG.optics.filterTransmission,
             spectrum: nextSpectrum,
             color: filterCfg ? filterCfg.beamColor : ray.color,
+            channel: hit.filter.color,
           });
         }
       } else if (hit.type === 'splitter') {
@@ -151,6 +155,7 @@ const OpticsEngine = {
             endDist: endDist + toCenterLen,
             intensity: ray.intensity * 0.9,
             beamColor: ray.color || level.beamColor,
+            channel: ray.channel || 'base',
             targetRef: null,
           });
         }
@@ -177,6 +182,7 @@ const OpticsEngine = {
             endDist: centerDist + startDist,
             intensity: ray.intensity * GAME_CONFIG.optics.splitterTransmission,
             beamColor: ray.color || level.beamColor,
+            channel: ray.channel || 'base',
             targetRef: null,
           });
 
@@ -190,6 +196,7 @@ const OpticsEngine = {
             intensity: ray.intensity * GAME_CONFIG.optics.splitterTransmission,
             spectrum: ray.spectrum,
             color: ray.color,
+            channel: ray.channel,
           });
         });
       } else if (hit.type === 'relay') {
@@ -235,6 +242,7 @@ const OpticsEngine = {
           endDist: centerDist + startDist,
           intensity: ray.intensity,
           beamColor: ray.color || level.beamColor,
+          channel: ray.channel || 'base',
           targetRef: null,
         });
 
@@ -248,6 +256,7 @@ const OpticsEngine = {
           intensity: ray.intensity,
           spectrum: ray.spectrum,
           color: ray.color,
+          channel: ray.channel,
         });
       } else if (hit.type === 'amplifier') {
         if (beamReach >= endDist) {
@@ -276,6 +285,7 @@ const OpticsEngine = {
             endDist: endDist + passLen,
             intensity: nextIntensity,
             beamColor: ray.color || level.beamColor,
+            channel: ray.channel || 'base',
             targetRef: null,
           });
         }
@@ -290,6 +300,7 @@ const OpticsEngine = {
           intensity: nextIntensity,
           spectrum: ray.spectrum,
           color: ray.color,
+          channel: ray.channel,
         });
       }
     }

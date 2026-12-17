@@ -18,6 +18,7 @@ class StorageManager {
       soundEnabled: true,
       soundVolume: 0.75,
       reducedMotion: null,
+      highContrast: false,
     };
   }
 
@@ -91,6 +92,10 @@ class StorageManager {
 
     if (typeof data.reducedMotion === 'boolean') {
       clean.reducedMotion = data.reducedMotion;
+    }
+
+    if (typeof data.highContrast === 'boolean') {
+      clean.highContrast = data.highContrast;
     }
 
     return clean;

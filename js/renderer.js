@@ -182,7 +182,7 @@ class StageRenderer {
 
     // 1.5 Chromatic Filter Obstacles
     if (Array.isArray(level.filters)) {
-      this.renderFilters(level.filters);
+      this.renderFilters(level.filters, Boolean(state.highContrast));
     }
 
     // 2. Raycasted Spectral Beams + Layered Additive Glow + Photon Orbs + Chevrons
@@ -197,32 +197,42 @@ class StageRenderer {
       const ey = seg.y1 + (seg.y2 - seg.y1) * frac;
       const visibleLen = seg.length * frac;
       const intensity = Math.max(0.35, seg.intensity || 1);
-      const segColor = seg.beamColor || beamColor;
+      const hc = Boolean(state.highContrast);
+      const filterCfg = seg.channel && GAME_CONFIG.filters[seg.channel];
+      const segColor = hc && filterCfg ? filterCfg.hcColor : seg.beamColor || beamColor;
 
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.24 * intensity;
+      ctx.globalAlpha = (hc ? 0.34 : 0.24) * intensity;
       ctx.strokeStyle = segColor;
-      ctx.lineWidth = 11 * intensity;
+      ctx.lineWidth = (hc ? 13 : 11) * intensity;
       ctx.beginPath();
       ctx.moveTo(seg.x1, seg.y1);
       ctx.lineTo(ex, ey);
       ctx.stroke();
 
-      ctx.globalAlpha = 0.72 * intensity;
-      ctx.lineWidth = 4.5 * intensity;
+      ctx.globalAlpha = (hc ? 0.92 : 0.72) * intensity;
+      ctx.lineWidth = (hc ? 5.5 : 4.5) * intensity;
+      if (hc && filterCfg && filterCfg.hcDash.length > 0) {
+        ctx.setLineDash(filterCfg.hcDash);
+      }
       ctx.beginPath();
       ctx.moveTo(seg.x1, seg.y1);
       ctx.lineTo(ex, ey);
       ctx.stroke();
+      ctx.setLineDash([]);
 
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = intensity;
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = hc ? 2 : 1.5;
+      if (hc && filterCfg && filterCfg.hcDash.length > 0) {
+        ctx.setLineDash(filterCfg.hcDash);
+      }
       ctx.beginPath();
       ctx.moveTo(seg.x1, seg.y1);
       ctx.lineTo(ex, ey);
       ctx.stroke();
+      ctx.setLineDash([]);
 
       if (!state.reducedMotion) {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
@@ -240,28 +250,52 @@ class StageRenderer {
         const spacing = 95;
         const offset = state.reducedMotion ? 0 : (state.elapsedTime * 125) % spacing;
         const ang = Math.atan2(seg.dy, seg.dx);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.fillStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = hc ? '#ffffff' : 'rgba(255, 255, 255, 0.88)';
+        ctx.fillStyle = hc ? segColor : '#ffffff';
+        ctx.lineWidth = hc ? 2 : 1.6;
         for (let d = 28 + offset; d < visibleLen - 16; d += spacing) {
           const cx = seg.x1 + seg.dx * d;
           const cy = seg.y1 + seg.dy * d;
 
-          if (!state.reducedMotion) {
+          if (hc && filterCfg) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(ang);
             ctx.beginPath();
-            ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+            if (filterCfg.hcSymbol === 'diamond') {
+              ctx.moveTo(5, 0);
+              ctx.lineTo(0, -5);
+              ctx.lineTo(-5, 0);
+              ctx.lineTo(0, 5);
+              ctx.closePath();
+            } else if (filterCfg.hcSymbol === 'circle') {
+              ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+            } else {
+              ctx.moveTo(6, 0);
+              ctx.lineTo(-4, -5);
+              ctx.lineTo(-4, 5);
+              ctx.closePath();
+            }
             ctx.fill();
-          }
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            if (!state.reducedMotion) {
+              ctx.beginPath();
+              ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
 
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(ang);
-          ctx.beginPath();
-          ctx.moveTo(-6, -4);
-          ctx.lineTo(1, 0);
-          ctx.lineTo(-6, 4);
-          ctx.stroke();
-          ctx.restore();
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.moveTo(-6, -4);
+            ctx.lineTo(1, 0);
+            ctx.lineTo(-6, 4);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
       }
     });
@@ -568,40 +602,55 @@ class StageRenderer {
     ctx.restore();
   }
 
-  renderFilters(filters) {
+  renderFilters(filters, highContrast = false) {
     const ctx = this.ctx;
     for (let i = 0; i < filters.length; i++) {
       const f = filters[i];
       const cfg = GAME_CONFIG.filters[f.color] || GAME_CONFIG.filters.red;
+      const accent = highContrast ? cfg.hcColor : cfg.borderColor;
 
       ctx.save();
       if (f.isEnergized) {
         ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = cfg.beamColor;
-        ctx.globalAlpha = 0.35;
-        ctx.lineWidth = 7;
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = highContrast ? 0.5 : 0.35;
+        ctx.lineWidth = highContrast ? 9 : 7;
         ctx.strokeRect(f.x - 1, f.y - 1, f.w + 2, f.h + 2);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
       }
 
       ctx.fillStyle = cfg.fillColor;
-      ctx.strokeStyle = cfg.borderColor;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = highContrast ? '#ffffff' : accent;
+      ctx.lineWidth = highContrast ? 3 : 2;
       ctx.fillRect(f.x, f.y, f.w, f.h);
       ctx.strokeRect(f.x, f.y, f.w, f.h);
 
-      // Subtle inner prism stripe
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 1;
+      // Distinct internal pattern per filter in High-Contrast mode (or subtle stripe in Standard)
+      ctx.strokeStyle = highContrast ? accent : 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = highContrast ? 1.8 : 1;
       ctx.beginPath();
-      ctx.moveTo(f.x + 3, f.y + 3);
-      ctx.lineTo(f.x + f.w - 3, f.y + f.h - 3);
+      if (highContrast && f.color === 'green') {
+        ctx.moveTo(f.x + 2, f.y + f.h * 0.5);
+        ctx.lineTo(f.x + f.w - 2, f.y + f.h * 0.5);
+      } else if (highContrast && f.color === 'blue') {
+        ctx.moveTo(f.x + 3, f.y + 3);
+        ctx.lineTo(f.x + f.w - 3, f.y + f.h - 3);
+        ctx.moveTo(f.x + f.w - 3, f.y + 3);
+        ctx.lineTo(f.x + 3, f.y + f.h - 3);
+      } else {
+        ctx.moveTo(f.x + 3, f.y + 3);
+        ctx.lineTo(f.x + f.w - 3, f.y + f.h - 3);
+      }
       ctx.stroke();
 
       ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = cfg.borderColor;
+      if (highContrast) {
+        ctx.fillStyle = 'rgba(4, 7, 14, 0.88)';
+        ctx.fillRect(f.x + f.w * 0.5 - 14, f.y - 17, 28, 13);
+      }
+      ctx.fillStyle = accent;
       ctx.fillText(cfg.label, f.x + f.w * 0.5, f.y - 6);
       ctx.restore();
     }
