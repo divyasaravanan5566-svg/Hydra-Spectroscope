@@ -14,9 +14,18 @@ const OpticsEngine = {
       n.wasEnergized = n.isEnergized;
       n.isEnergized = false;
     });
+    if (Array.isArray(level.filters)) {
+      level.filters.forEach((f) => {
+        f.isEnergized = false;
+      });
+    }
 
     const segments = [];
     let maxDist = 0;
+
+    const initialSpectrum = level.emitter.spectrum
+      ? { ...level.emitter.spectrum }
+      : { r: 1, g: 1, b: 1 };
 
     const queue = [
       {
@@ -27,6 +36,8 @@ const OpticsEngine = {
         depth: 0,
         distFromSource: 0,
         intensity: 1,
+        spectrum: initialSpectrum,
+        color: null,
       },
     ];
 
@@ -52,12 +63,18 @@ const OpticsEngine = {
         startDist: ray.distFromSource,
         endDist,
         intensity: ray.intensity,
+        beamColor: ray.color || level.beamColor,
         targetRef: hit.type === 'target' ? hit.target : null,
       });
 
       if (emitSparks && hit.type !== 'bounds' && beamReach >= endDist && onSpark) {
-        const sparkColor = hit.type === 'target' ? GAME_CONFIG.colors.emerald : level.beamColor;
-        const count = hit.type === 'mirror' || hit.type === 'splitter' ? 2 : 1;
+        const sparkColor =
+          hit.type === 'target'
+            ? GAME_CONFIG.colors.emerald
+            : hit.type === 'filter' && GAME_CONFIG.filters[hit.filter.color]
+              ? GAME_CONFIG.filters[hit.filter.color].beamColor
+              : ray.color || level.beamColor;
+        const count = hit.type === 'mirror' || hit.type === 'splitter' || hit.type === 'filter' ? 2 : 1;
         onSpark(hit.x, hit.y, sparkColor, count);
       }
 
@@ -83,6 +100,27 @@ const OpticsEngine = {
             depth: ray.depth + 1,
             distFromSource: endDist,
             intensity: ray.intensity * GAME_CONFIG.optics.mirrorReflectance,
+            spectrum: ray.spectrum,
+            color: ray.color,
+          });
+        }
+      } else if (hit.type === 'filter') {
+        if (beamReach >= endDist) {
+          hit.filter.isEnergized = true;
+        }
+        const filterCfg = GAME_CONFIG.filters[hit.filter.color];
+        const nextSpectrum = this.applyChromaticFilter(ray.spectrum, hit.filter.color);
+        if (nextSpectrum.r > 0 || nextSpectrum.g > 0 || nextSpectrum.b > 0) {
+          queue.push({
+            x: hit.x + ray.dx * 1.5,
+            y: hit.y + ray.dy * 1.5,
+            dx: ray.dx,
+            dy: ray.dy,
+            depth: ray.depth,
+            distFromSource: endDist,
+            intensity: ray.intensity * GAME_CONFIG.optics.filterTransmission,
+            spectrum: nextSpectrum,
+            color: filterCfg ? filterCfg.beamColor : ray.color,
           });
         }
       } else if (hit.type === 'splitter') {
@@ -105,6 +143,7 @@ const OpticsEngine = {
             startDist: endDist,
             endDist: endDist + toCenterLen,
             intensity: ray.intensity * 0.9,
+            beamColor: ray.color || level.beamColor,
             targetRef: null,
           });
         }
@@ -130,6 +169,7 @@ const OpticsEngine = {
             startDist: centerDist,
             endDist: centerDist + startDist,
             intensity: ray.intensity * GAME_CONFIG.optics.splitterTransmission,
+            beamColor: ray.color || level.beamColor,
             targetRef: null,
           });
 
@@ -141,6 +181,8 @@ const OpticsEngine = {
             depth: ray.depth + 1,
             distFromSource: centerDist + startDist,
             intensity: ray.intensity * GAME_CONFIG.optics.splitterTransmission,
+            spectrum: ray.spectrum,
+            color: ray.color,
           });
         });
       }
@@ -185,6 +227,18 @@ const OpticsEngine = {
       }
     }
 
+    // 2.5 Chromatic Filters (AABB)
+    if (Array.isArray(level.filters)) {
+      const filters = level.filters;
+      for (let i = 0; i < filters.length; i++) {
+        const f = filters[i];
+        const t = this.intersectRayAABB(ox, oy, dx, dy, f.x, f.y, f.w, f.h);
+        if (t !== null && t > EPS && t < closest.t) {
+          closest = { t, x: ox + dx * t, y: oy + dy * t, type: 'filter', filter: f };
+        }
+      }
+    }
+
     // 3. Targets (Circles)
     const targets = level.targets;
     for (let i = 0; i < targets.length; i++) {
@@ -221,6 +275,14 @@ const OpticsEngine = {
     }
 
     return closest;
+  },
+
+  applyChromaticFilter(spectrum, filterColor) {
+    const s = spectrum || { r: 1, g: 1, b: 1 };
+    if (filterColor === 'red') return { r: s.r, g: 0, b: 0 };
+    if (filterColor === 'green') return { r: 0, g: s.g, b: 0 };
+    if (filterColor === 'blue') return { r: 0, g: 0, b: s.b };
+    return { ...s };
   },
 
   intersectRaySegment(ox, oy, dx, dy, x1, y1, x2, y2) {

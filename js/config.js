@@ -28,6 +28,7 @@ const GAME_CONFIG = Object.freeze({
     propagationSpeed: 2600,
     mirrorReflectance: 0.94,
     splitterTransmission: 0.78,
+    filterTransmission: 0.92,
     targetChargeRate: 2.2,
     targetDecayRate: 1.4,
     rotateSpeedRad: 1.9,
@@ -43,6 +44,26 @@ const GAME_CONFIG = Object.freeze({
     muted: '#8ea3c7',
     wall: '#1e293b',
     wallBorder: '#475569',
+  },
+  filters: {
+    red: {
+      label: 'RED',
+      beamColor: '#fb7185',
+      fillColor: 'rgba(251, 113, 133, 0.22)',
+      borderColor: '#fb7185',
+    },
+    green: {
+      label: 'GRN',
+      beamColor: '#34d399',
+      fillColor: 'rgba(52, 211, 153, 0.22)',
+      borderColor: '#34d399',
+    },
+    blue: {
+      label: 'BLU',
+      beamColor: '#60a5fa',
+      fillColor: 'rgba(96, 165, 250, 0.22)',
+      borderColor: '#60a5fa',
+    },
   },
 });
 
@@ -104,6 +125,10 @@ const LEVELS = [
       { x: 640, y: 280, w: 28, h: 160 },
       { x: 860, y: 390, w: 28, h: 90 },
     ],
+    filters: [
+      { x: 650, y: 215, w: 18, h: 80, color: 'red' },
+      { x: 900, y: 470, w: 18, h: 80, color: 'blue' },
+    ],
     callouts: {
       nodeColor: 'rgba(244, 63, 142, 0.9)',
       nodeLabels: [
@@ -151,6 +176,7 @@ const LEVELS = [
         movePhase: 0,
       },
     ],
+    filters: [{ x: 940, y: 330, w: 80, h: 18, color: 'green' }],
     callouts: {
       guideColor: 'rgba(251, 191, 36, 0.16)',
       guidePaths: [
@@ -209,6 +235,10 @@ const LEVELS = [
         moveSpeed: 1.4,
         movePhase: 0,
       },
+    ],
+    filters: [
+      { x: 930, y: 166, w: 18, h: 80, color: 'green' },
+      { x: 930, y: 474, w: 18, h: 80, color: 'blue' },
     ],
     callouts: {
       guideColor: 'rgba(52, 211, 153, 0.16)',
@@ -286,6 +316,10 @@ const LEVELS = [
         moveSpeed: 1.75,
         movePhase: Math.PI,
       },
+    ],
+    filters: [
+      { x: 900, y: 130, w: 18, h: 80, color: 'red' },
+      { x: 960, y: 500, w: 18, h: 80, color: 'blue' },
     ],
     callouts: {
       guideColor: 'rgba(34, 211, 238, 0.16)',

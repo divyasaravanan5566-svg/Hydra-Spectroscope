@@ -486,6 +486,9 @@ class HydraSpectroscope {
         baseX: w.x,
         baseY: w.y,
       })),
+      filters: Array.isArray(blueprint.filters)
+        ? blueprint.filters.map((f) => ({ ...f, isEnergized: false }))
+        : [],
     };
 
     this.selectedNodeIndex = 0;

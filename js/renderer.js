@@ -178,6 +178,11 @@ class StageRenderer {
       ctx.restore();
     });
 
+    // 1.5 Chromatic Filter Obstacles
+    if (Array.isArray(level.filters)) {
+      this.renderFilters(level.filters);
+    }
+
     // 2. Raycasted Spectral Beams + Layered Additive Glow + Photon Orbs + Chevrons
     ctx.save();
     ctx.lineCap = 'round';
@@ -190,10 +195,11 @@ class StageRenderer {
       const ey = seg.y1 + (seg.y2 - seg.y1) * frac;
       const visibleLen = seg.length * frac;
       const intensity = Math.max(0.35, seg.intensity || 1);
+      const segColor = seg.beamColor || beamColor;
 
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.24 * intensity;
-      ctx.strokeStyle = beamColor;
+      ctx.strokeStyle = segColor;
       ctx.lineWidth = 11 * intensity;
       ctx.beginPath();
       ctx.moveTo(seg.x1, seg.y1);
@@ -494,6 +500,45 @@ class StageRenderer {
       GAME_CONFIG.canvas.height - 26
     );
     ctx.restore();
+  }
+
+  renderFilters(filters) {
+    const ctx = this.ctx;
+    for (let i = 0; i < filters.length; i++) {
+      const f = filters[i];
+      const cfg = GAME_CONFIG.filters[f.color] || GAME_CONFIG.filters.red;
+
+      ctx.save();
+      if (f.isEnergized) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = cfg.beamColor;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 7;
+        ctx.strokeRect(f.x - 1, f.y - 1, f.w + 2, f.h + 2);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.fillStyle = cfg.fillColor;
+      ctx.strokeStyle = cfg.borderColor;
+      ctx.lineWidth = 2;
+      ctx.fillRect(f.x, f.y, f.w, f.h);
+      ctx.strokeRect(f.x, f.y, f.w, f.h);
+
+      // Subtle inner prism stripe
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(f.x + 3, f.y + 3);
+      ctx.lineTo(f.x + f.w - 3, f.y + f.h - 3);
+      ctx.stroke();
+
+      ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = cfg.borderColor;
+      ctx.fillText(cfg.label, f.x + f.w * 0.5, f.y - 6);
+      ctx.restore();
+    }
   }
 
   renderLevelCallouts(level) {
