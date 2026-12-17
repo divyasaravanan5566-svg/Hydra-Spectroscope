@@ -631,7 +631,7 @@ class HydraSpectroscope {
     }
 
     const node = this.activeLevel.nodes[this.selectedNodeIndex];
-    if (node) {
+    if (node && node.rotatable !== false) {
       const rotDir = this.input.getRotationDirection();
       if (rotDir !== 0) {
         if (!this._isKeyRotating) {

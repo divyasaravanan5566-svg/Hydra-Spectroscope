@@ -25,6 +25,10 @@ const GAME_CONFIG = Object.freeze({
     mirrorHalfLength: 30,
     splitterRadius: 24,
     splitterSpreadRad: Math.PI / 6,
+    relayRadius: 20,
+    amplifierRadius: 20,
+    amplifierBoost: 1.45,
+    maxIntensity: 1.5,
     propagationSpeed: 2600,
     mirrorReflectance: 0.94,
     splitterTransmission: 0.78,
@@ -161,6 +165,7 @@ const LEVELS = [
     nodes: [
       { type: 'mirror', x: 440, y: 560, angle: 0 },
       { type: 'mirror', x: 440, y: 160, angle: 0 },
+      { type: 'amplifier', x: 640, y: 160, angle: 0, rotatable: false },
       { type: 'mirror', x: 980, y: 160, angle: Math.PI / 2 },
     ],
     walls: [
@@ -192,6 +197,7 @@ const LEVELS = [
       nodeLabels: [
         { text: 'MIRROR #1 (UP 45°)', dy: 54 },
         { text: 'MIRROR #2 (RIGHT 45°)', dy: -54 },
+        { text: 'AMP', dy: -36 },
         { text: 'MIRROR #3 (DOWN 135°)', dy: -54 },
       ],
       targetLabels: [{ text: 'ELEMENTAL LOCK', dy: 48 }],
@@ -222,6 +228,7 @@ const LEVELS = [
       { type: 'splitter', x: 380, y: 360, angle: -Math.PI / 4 },
       { type: 'mirror', x: 660, y: 198, angle: Math.PI / 4 },
       { type: 'mirror', x: 660, y: 522, angle: -Math.PI / 4 },
+      { type: 'amplifier', x: 820, y: 514, angle: 0, rotatable: false },
     ],
     walls: [
       { x: 820, y: 290, w: 28, h: 140 },
@@ -260,6 +267,7 @@ const LEVELS = [
         { text: 'SPLITTER #1 (0°)', dy: 54 },
         { text: 'MIRROR #2 (75°)', dy: -54 },
         { text: 'MIRROR #3 (285°)', dy: 54 },
+        { text: 'AMP', dy: 42 },
       ],
       targetLabels: [
         { text: 'LOCK A', dy: -36 },
@@ -274,7 +282,7 @@ const LEVELS = [
     sector: 'SECTOR V • SINGULARITY CORE',
     subtitle: 'Align mirror, splitter, and secondary reflector to pierce synchronized dual shutters.',
     hint: 'Bounce the beam up from Mirror #1 into Splitter #2, then align Mirror #3 horizontally so both locks charge during the opposing shutter overlap.',
-    parMoves: 4,
+    parMoves: 5,
     beamColor: GAME_CONFIG.colors.cyan,
     environment: {
       bgInner: '#130c2a',
@@ -292,6 +300,8 @@ const LEVELS = [
       { type: 'mirror', x: 310, y: 360, angle: 0 },
       { type: 'splitter', x: 310, y: 170, angle: Math.PI / 2 },
       { type: 'mirror', x: 524, y: 540, angle: Math.PI / 2 },
+      { type: 'amplifier', x: 750, y: 170, angle: 0, rotatable: false },
+      { type: 'relay', x: 890, y: 540, angle: -Math.PI / 12 },
     ],
     walls: [
       { x: 510, y: 290, w: 26, h: 150 },
@@ -341,6 +351,8 @@ const LEVELS = [
         { text: 'MIRROR #1 (45°)', dy: 54 },
         { text: 'SPLITTER #2 (30°)', dy: -54 },
         { text: 'MIRROR #3 (120°)', dy: 54 },
+        { text: 'AMP', dy: -36 },
+        { text: 'RELAY (0°)', dy: 48 },
       ],
       targetLabels: [
         { text: 'LOCK A', dy: -36 },

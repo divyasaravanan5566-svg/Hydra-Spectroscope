@@ -109,6 +109,7 @@ class InputManager {
     const hitRadius = 38;
     for (let i = 0; i < level.nodes.length; i++) {
       const node = level.nodes[i];
+      if (node.rotatable === false) continue;
       const dx = x - node.x;
       const dy = y - node.y;
       if (dx * dx + dy * dy <= hitRadius * hitRadius) {
@@ -175,12 +176,18 @@ class InputManager {
       const count = game.activeLevel.nodes.length;
       if (count > 0) {
         const dir = event.shiftKey ? -1 : 1;
-        game.selectedNodeIndex = (game.selectedNodeIndex + dir + count) % count;
-        game.sound.playSelect();
+        for (let step = 1; step <= count; step++) {
+          const candidate = (game.selectedNodeIndex + dir * step + count) % count;
+          if (game.activeLevel.nodes[candidate].rotatable !== false) {
+            game.selectedNodeIndex = candidate;
+            game.sound.playSelect();
+            break;
+          }
+        }
       }
     } else if (event.code === 'KeyQ' || event.code === 'KeyE') {
       const node = game.activeLevel.nodes[game.selectedNodeIndex];
-      if (node) {
+      if (node && node.rotatable !== false) {
         game.pushUndoState(game.selectedNodeIndex, node.angle);
         const step = event.shiftKey ? Math.PI / 36 : Math.PI / 12;
         node.angle += event.code === 'KeyE' ? step : -step;
@@ -190,7 +197,7 @@ class InputManager {
     } else if (event.key >= '1' && event.key <= '9') {
       if (event.repeat) return;
       const idx = Number(event.key) - 1;
-      if (idx < game.activeLevel.nodes.length) {
+      if (idx < game.activeLevel.nodes.length && game.activeLevel.nodes[idx].rotatable !== false) {
         game.selectedNodeIndex = idx;
         game.sound.playSelect();
       }
@@ -281,7 +288,7 @@ class InputManager {
     const targetIdx =
       game.hoveredNodeIndex !== -1 ? game.hoveredNodeIndex : game.selectedNodeIndex;
     const node = game.activeLevel.nodes[targetIdx];
-    if (!node) return;
+    if (!node || node.rotatable === false) return;
     const now = performance.now();
     if (now - this._lastWheelMoveAt > 300 || this._lastWheelNodeIdx !== targetIdx) {
       game.pushUndoState(targetIdx, node.angle);

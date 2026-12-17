@@ -74,7 +74,14 @@ const OpticsEngine = {
             : hit.type === 'filter' && GAME_CONFIG.filters[hit.filter.color]
               ? GAME_CONFIG.filters[hit.filter.color].beamColor
               : ray.color || level.beamColor;
-        const count = hit.type === 'mirror' || hit.type === 'splitter' || hit.type === 'filter' ? 2 : 1;
+        const count =
+          hit.type === 'mirror' ||
+          hit.type === 'splitter' ||
+          hit.type === 'filter' ||
+          hit.type === 'relay' ||
+          hit.type === 'amplifier'
+            ? 2
+            : 1;
         onSpark(hit.x, hit.y, sparkColor, count);
       }
 
@@ -185,6 +192,105 @@ const OpticsEngine = {
             color: ray.color,
           });
         });
+      } else if (hit.type === 'relay') {
+        if (beamReach >= endDist) {
+          if (!hit.node.wasEnergized && onSplitterActivate) {
+            onSplitterActivate();
+          }
+          hit.node.isEnergized = true;
+        }
+        const toCenterLen = Math.hypot(hit.node.x - hit.x, hit.node.y - hit.y);
+        if (toCenterLen > 0.5) {
+          segments.push({
+            x1: hit.x,
+            y1: hit.y,
+            x2: hit.node.x,
+            y2: hit.node.y,
+            dx: (hit.node.x - hit.x) / toCenterLen,
+            dy: (hit.node.y - hit.y) / toCenterLen,
+            length: toCenterLen,
+            startDist: endDist,
+            endDist: endDist + toCenterLen,
+            intensity: ray.intensity * 0.95,
+            beamColor: ray.color || level.beamColor,
+            targetRef: null,
+          });
+        }
+        const centerDist = endDist + toCenterLen;
+        const rdx = Math.cos(hit.node.angle);
+        const rdy = Math.sin(hit.node.angle);
+        const startDist = GAME_CONFIG.optics.relayRadius + 2;
+        const exitX = hit.node.x + rdx * startDist;
+        const exitY = hit.node.y + rdy * startDist;
+
+        segments.push({
+          x1: hit.node.x,
+          y1: hit.node.y,
+          x2: exitX,
+          y2: exitY,
+          dx: rdx,
+          dy: rdy,
+          length: startDist,
+          startDist: centerDist,
+          endDist: centerDist + startDist,
+          intensity: ray.intensity,
+          beamColor: ray.color || level.beamColor,
+          targetRef: null,
+        });
+
+        queue.push({
+          x: exitX,
+          y: exitY,
+          dx: rdx,
+          dy: rdy,
+          depth: ray.depth + 1,
+          distFromSource: centerDist + startDist,
+          intensity: ray.intensity,
+          spectrum: ray.spectrum,
+          color: ray.color,
+        });
+      } else if (hit.type === 'amplifier') {
+        if (beamReach >= endDist) {
+          if (!hit.node.wasEnergized && onSplitterActivate) {
+            onSplitterActivate();
+          }
+          hit.node.isEnergized = true;
+        }
+        const boost = hit.node.boost || GAME_CONFIG.optics.amplifierBoost;
+        const nextIntensity = Math.min(GAME_CONFIG.optics.maxIntensity, ray.intensity * boost);
+        const startDist = GAME_CONFIG.optics.amplifierRadius + 2;
+        const exitX = hit.node.x + ray.dx * startDist;
+        const exitY = hit.node.y + ray.dy * startDist;
+
+        const passLen = Math.hypot(exitX - hit.x, exitY - hit.y);
+        if (passLen > 0.5) {
+          segments.push({
+            x1: hit.x,
+            y1: hit.y,
+            x2: exitX,
+            y2: exitY,
+            dx: ray.dx,
+            dy: ray.dy,
+            length: passLen,
+            startDist: endDist,
+            endDist: endDist + passLen,
+            intensity: nextIntensity,
+            beamColor: ray.color || level.beamColor,
+            targetRef: null,
+          });
+        }
+
+        queue.push({
+          x: exitX,
+          y: exitY,
+          dx: ray.dx,
+          dy: ray.dy,
+          depth: ray.depth + 1,
+          distFromSource: endDist + passLen,
+          intensity: nextIntensity,
+          spectrum: ray.spectrum,
+          color: ray.color,
+        });
       }
     }
 
@@ -249,10 +355,12 @@ const OpticsEngine = {
       }
     }
 
-    // 4. Optical Nodes (Mirrors & Splitters)
+    // 4. Optical Nodes (Mirrors, Splitters, Relays & Amplifiers)
     const nodes = level.nodes;
     const half = GAME_CONFIG.optics.mirrorHalfLength;
     const splitterR = GAME_CONFIG.optics.splitterRadius;
+    const relayR = GAME_CONFIG.optics.relayRadius;
+    const ampR = GAME_CONFIG.optics.amplifierRadius;
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
       if (node.type === 'mirror') {
@@ -270,6 +378,16 @@ const OpticsEngine = {
         const t = this.intersectRayCircle(ox, oy, dx, dy, node.x, node.y, splitterR);
         if (t !== null && t > EPS && t < closest.t) {
           closest = { t, x: ox + dx * t, y: oy + dy * t, type: 'splitter', node };
+        }
+      } else if (node.type === 'relay') {
+        const t = this.intersectRayCircle(ox, oy, dx, dy, node.x, node.y, relayR);
+        if (t !== null && t > EPS && t < closest.t) {
+          closest = { t, x: ox + dx * t, y: oy + dy * t, type: 'relay', node };
+        }
+      } else if (node.type === 'amplifier') {
+        const t = this.intersectRayCircle(ox, oy, dx, dy, node.x, node.y, ampR);
+        if (t !== null && t > EPS && t < closest.t) {
+          closest = { t, x: ox + dx * t, y: oy + dy * t, type: 'amplifier', node };
         }
       }
     }

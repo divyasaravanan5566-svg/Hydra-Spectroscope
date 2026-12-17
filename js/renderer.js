@@ -458,6 +458,64 @@ class StageRenderer {
           ctx.lineTo(Math.cos(ang) * (r + 10), Math.sin(ang) * (r + 10));
           ctx.stroke();
         });
+      } else if (node.type === 'relay') {
+        const r = GAME_CONFIG.optics.relayRadius;
+        if (node.isEnergized) {
+          ctx.strokeStyle = beamColor;
+          ctx.globalAlpha = 0.36;
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = node.isEnergized ? 'rgba(34, 211, 238, 0.25)' : 'rgba(17, 26, 46, 0.85)';
+        ctx.strokeStyle = '#eef4ff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Output emitter barrel along node.angle
+        ctx.strokeStyle = node.isEnergized ? beamColor : GAME_CONFIG.colors.amber;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(r + 10, 0);
+        ctx.stroke();
+        ctx.fillStyle = node.isEnergized ? beamColor : GAME_CONFIG.colors.amber;
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (node.type === 'amplifier') {
+        const r = GAME_CONFIG.optics.amplifierRadius;
+        if (node.isEnergized) {
+          ctx.strokeStyle = GAME_CONFIG.colors.amber;
+          ctx.globalAlpha = 0.42;
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        // Diamond resonator housing
+        ctx.fillStyle = node.isEnergized ? 'rgba(251, 191, 36, 0.24)' : 'rgba(251, 191, 36, 0.1)';
+        ctx.strokeStyle = node.isEnergized ? GAME_CONFIG.colors.amber : '#eef4ff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(0, -r * 0.85);
+        ctx.lineTo(-r, 0);
+        ctx.lineTo(0, r * 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = node.isEnergized ? '#ffffff' : GAME_CONFIG.colors.amber;
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       ctx.restore();

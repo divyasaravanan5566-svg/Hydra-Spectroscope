@@ -12,7 +12,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
   3. **Chromatic Cascade** — Three-mirror cascade with an oscillating containment shutter (`Sector III • Solar Conduit`)
   4. **Hydra Convergence** — Dual-path splitter + twin outer mirrors + rhythmic shutter (`Sector IV • Bio-Optic Vault`)
   5. **Core Singularity** — Mirror → splitter → mirror routing through synchronized opposing shutters (`Sector V • Singularity Core`)
-- **2D Raycasted Optics Engine:** Fixed-timestep (`60Hz`) simulation with exact ray-segment, ray-circle, and ray-AABB collision, smooth wavefront propagation, energy attenuation, chromatic Red/Green/Blue spectral filters, and directional chevrons.
+- **2D Raycasted Optics Engine:** Fixed-timestep (`60Hz`) simulation with exact ray-segment, ray-circle, and ray-AABB collision, smooth wavefront propagation, energy attenuation, chromatic Red/Green/Blue spectral filters, optical relay/amplifier nodes, and directional chevrons.
 - **Responsive Controls:** Mouse drag (with pointer capture), scroll wheel, and full keyboard support.
 - **Procedural Web Audio:** Ambient laboratory drone, rotation ticks, splitter chimes, lock-charging tones, and completion fanfare with mute toggle and master volume slider.
 - **Chamber Telemetry & 3-Star Ratings:** Live move counter (`MOVES / PAR`) in the HUD and completion summary, awarding 1–3 spectral stars based on move efficiency.
