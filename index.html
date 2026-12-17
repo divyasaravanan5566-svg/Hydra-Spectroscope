@@ -12,6 +12,7 @@
   <script defer src="js/renderer.js"></script>
   <script defer src="js/input.js"></script>
   <script defer src="js/storage.js"></script>
+  <script defer src="js/sandbox.js"></script>
   <script defer src="js/game.js"></script>
 </head>
 <body>
@@ -101,6 +102,7 @@
 
             <div class="title-actions complete-actions">
               <button type="button" class="btn-secondary btn-danger" id="btn-reset-progress">RESET PROGRESS</button>
+              <button type="button" class="btn-secondary" id="btn-sandbox">SANDBOX EDITOR</button>
               <button type="button" class="btn-primary" id="btn-start">START MISSION</button>
             </div>
             <p class="controls-hint">
@@ -169,6 +171,34 @@
         <button type="button" class="touch-btn touch-btn-node" id="btn-touch-next" title="Select Next Optical Node">NODE &#8635;</button>
         <button type="button" class="touch-btn" id="btn-touch-cw" title="Rotate Clockwise 15°">+15&deg; &#9654;</button>
       </nav>
+
+      <!-- Custom Chamber Sandbox Toolbar (visible only in Sandbox mode) -->
+      <section class="sandbox-toolbar" id="sandbox-toolbar" aria-label="Custom Chamber Sandbox Toolbar" aria-hidden="true">
+        <div class="sandbox-row">
+          <button type="button" class="sandbox-btn is-active" data-tool="select">SELECT</button>
+          <button type="button" class="sandbox-btn" data-tool="emitter">SOURCE</button>
+          <button type="button" class="sandbox-btn" data-tool="mirror">MIRROR</button>
+          <button type="button" class="sandbox-btn" data-tool="splitter">SPLITTER</button>
+          <button type="button" class="sandbox-btn" data-tool="filter-red">RED</button>
+          <button type="button" class="sandbox-btn" data-tool="filter-green">GREEN</button>
+          <button type="button" class="sandbox-btn" data-tool="filter-blue">BLUE</button>
+          <button type="button" class="sandbox-btn" data-tool="relay">RELAY</button>
+          <button type="button" class="sandbox-btn" data-tool="amplifier">AMP</button>
+          <button type="button" class="sandbox-btn" data-tool="target">TARGET</button>
+          <button type="button" class="sandbox-btn" data-tool="wall">WALL</button>
+        </div>
+        <div class="sandbox-row sandbox-actions">
+          <span class="sandbox-status" id="sandbox-status">Select a tool or drag any element.</span>
+          <button type="button" class="sandbox-btn" id="btn-sb-rotate">ROTATE +15&deg;</button>
+          <button type="button" class="sandbox-btn" id="btn-sb-delete">DELETE</button>
+          <button type="button" class="sandbox-btn" id="btn-sb-new">NEW</button>
+          <button type="button" class="sandbox-btn" id="btn-sb-load">LOAD</button>
+          <button type="button" class="sandbox-btn" id="btn-sb-save">SAVE</button>
+          <button type="button" class="sandbox-btn" id="btn-sb-clear">CLEAR</button>
+          <button type="button" class="sandbox-btn sandbox-btn-play" id="btn-sb-playtest">PLAYTEST</button>
+          <button type="button" class="sandbox-btn" id="btn-sb-exit">EXIT</button>
+        </div>
+      </section>
     </section>
   </main>
 </body>

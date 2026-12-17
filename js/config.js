@@ -613,4 +613,5 @@ const GameState = Object.freeze({
   PLAYING: 'PLAYING',
   PAUSED: 'PAUSED',
   LEVEL_COMPLETE: 'LEVEL_COMPLETE',
+  SANDBOX: 'SANDBOX',
 });

@@ -48,7 +48,8 @@ class StageRenderer {
     if (
       (state.gameState === GameState.PLAYING ||
         state.gameState === GameState.PAUSED ||
-        state.gameState === GameState.LEVEL_COMPLETE) &&
+        state.gameState === GameState.LEVEL_COMPLETE ||
+        state.gameState === GameState.SANDBOX) &&
       state.activeLevel
     ) {
       this.renderLevelStage(state);
@@ -575,8 +576,10 @@ class StageRenderer {
       }
     });
 
-    // 6. Level Onboarding Callouts
-    if (!state.levelClearPending && state.gameState === GameState.PLAYING) {
+    // 6. Level Onboarding Callouts or Sandbox Selection Highlight
+    if (state.gameState === GameState.SANDBOX && state.sandboxSelected) {
+      this.renderSandboxSelection(level, state.sandboxSelected);
+    } else if (!state.levelClearPending && state.gameState === GameState.PLAYING) {
       this.renderLevelCallouts(level);
     }
 
@@ -599,6 +602,38 @@ class StageRenderer {
       48,
       GAME_CONFIG.canvas.height - 26
     );
+    ctx.restore();
+  }
+
+  renderSandboxSelection(level, selected) {
+    const ctx = this.ctx;
+    const { kind, index } = selected;
+    ctx.save();
+    ctx.strokeStyle = GAME_CONFIG.colors.amber;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    if (kind === 'emitter' && level.emitter) {
+      ctx.beginPath();
+      ctx.arc(level.emitter.x, level.emitter.y, 32, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (kind === 'node' && level.nodes[index]) {
+      const n = level.nodes[index];
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 40, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (kind === 'target' && level.targets[index]) {
+      const t = level.targets[index];
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, (t.radius || 24) + 12, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (kind === 'filter' && level.filters && level.filters[index]) {
+      const f = level.filters[index];
+      ctx.strokeRect(f.x - 5, f.y - 5, f.w + 10, f.h + 10);
+    } else if (kind === 'wall' && level.walls[index]) {
+      const w = level.walls[index];
+      ctx.strokeRect(w.x - 5, w.y - 5, w.w + 10, w.h + 10);
+    }
+    ctx.setLineDash([]);
     ctx.restore();
   }
 

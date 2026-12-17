@@ -65,11 +65,25 @@ class HydraSpectroscope {
     this.resetCancelBtn = document.getElementById('btn-reset-cancel');
     this.resetConfirmBtn = document.getElementById('btn-reset-confirm');
 
+    this.sandboxBtn = document.getElementById('btn-sandbox');
+    this.sandboxToolbar = document.getElementById('sandbox-toolbar');
+    this.sandboxStatusEl = document.getElementById('sandbox-status');
+    this.sbRotateBtn = document.getElementById('btn-sb-rotate');
+    this.sbDeleteBtn = document.getElementById('btn-sb-delete');
+    this.sbNewBtn = document.getElementById('btn-sb-new');
+    this.sbLoadBtn = document.getElementById('btn-sb-load');
+    this.sbSaveBtn = document.getElementById('btn-sb-save');
+    this.sbClearBtn = document.getElementById('btn-sb-clear');
+    this.sbPlaytestBtn = document.getElementById('btn-sb-playtest');
+    this.sbExitBtn = document.getElementById('btn-sb-exit');
+
     this.sound = new SoundEngine();
     this.particles = new ParticleSystem(GAME_CONFIG.engine.maxParticles);
     this.renderer = new StageRenderer(this.ctx);
     this.input = new InputManager(this.canvas, this);
     this.storage = new StorageManager(GAME_CONFIG.engine.storageKey, LEVELS);
+    this.sandbox = new SandboxManager(this);
+    this.isPlaytestingCustom = false;
 
     this.state = GameState.LOADING;
     this.selectedLevelIndex = 0;
@@ -370,6 +384,63 @@ class HydraSpectroscope {
       this.sound.playMenuClick();
       this.startLevel(this.selectedLevelIndex);
     });
+    if (this.sandboxBtn) {
+      this.sandboxBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.openSandbox();
+      });
+    }
+    if (this.sandboxToolbar) {
+      const toolBtns = this.sandboxToolbar.querySelectorAll('[data-tool]');
+      toolBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.sound.playSelect();
+          this.sandbox.setTool(btn.dataset.tool);
+        });
+      });
+    }
+    if (this.sbRotateBtn) {
+      this.sbRotateBtn.addEventListener('click', () => this.sandbox.rotateSelected(Math.PI / 12));
+    }
+    if (this.sbDeleteBtn) {
+      this.sbDeleteBtn.addEventListener('click', () => this.sandbox.deleteSelected());
+    }
+    if (this.sbNewBtn) {
+      this.sbNewBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.sandbox.newChamber();
+      });
+    }
+    if (this.sbLoadBtn) {
+      this.sbLoadBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.sandbox.loadChamber();
+      });
+    }
+    if (this.sbSaveBtn) {
+      this.sbSaveBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.sandbox.saveChamber();
+      });
+    }
+    if (this.sbClearBtn) {
+      this.sbClearBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.sandbox.clearChamber();
+      });
+    }
+    if (this.sbPlaytestBtn) {
+      this.sbPlaytestBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.playtestCustomChamber();
+      });
+    }
+    if (this.sbExitBtn) {
+      this.sbExitBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.showTitleScreen();
+      });
+    }
     if (this.resetProgressBtn) {
       this.resetProgressBtn.addEventListener('click', () => this.openResetConfirm());
     }
@@ -416,21 +487,34 @@ class HydraSpectroscope {
     this.resumeBtn.addEventListener('click', () => this.resumeGame());
     this.pauseRestartBtn.addEventListener('click', () => {
       this.sound.playMenuClick();
-      this.startLevel(this.selectedLevelIndex);
+      if (this.isPlaytestingCustom) {
+        this.playtestCustomChamber();
+      } else {
+        this.startLevel(this.selectedLevelIndex);
+      }
     });
     this.pauseMenuBtn.addEventListener('click', () => {
       this.sound.playMenuClick();
-      this.showTitleScreen();
+      if (this.isPlaytestingCustom) {
+        this.openSandbox();
+      } else {
+        this.showTitleScreen();
+      }
     });
 
     this.menuBtn.addEventListener('click', () => {
       if (
         this.state === GameState.PLAYING ||
         this.state === GameState.PAUSED ||
-        this.state === GameState.LEVEL_COMPLETE
+        this.state === GameState.LEVEL_COMPLETE ||
+        this.state === GameState.SANDBOX
       ) {
         this.sound.playMenuClick();
-        this.showTitleScreen();
+        if (this.isPlaytestingCustom && this.state !== GameState.SANDBOX) {
+          this.openSandbox();
+        } else {
+          this.showTitleScreen();
+        }
       }
     });
     this.resetBtn.addEventListener('click', () => {
@@ -440,16 +524,26 @@ class HydraSpectroscope {
         this.state === GameState.LEVEL_COMPLETE
       ) {
         this.sound.playMenuClick();
-        this.startLevel(this.selectedLevelIndex);
+        if (this.isPlaytestingCustom) {
+          this.playtestCustomChamber();
+        } else {
+          this.startLevel(this.selectedLevelIndex);
+        }
       }
     });
     this.replayBtn.addEventListener('click', () => {
       this.sound.playMenuClick();
-      this.startLevel(this.selectedLevelIndex);
+      if (this.isPlaytestingCustom) {
+        this.playtestCustomChamber();
+      } else {
+        this.startLevel(this.selectedLevelIndex);
+      }
     });
     this.nextLevelBtn.addEventListener('click', () => {
       this.sound.playMenuClick();
-      if (this.selectedLevelIndex < LEVELS.length - 1) {
+      if (this.isPlaytestingCustom) {
+        this.openSandbox();
+      } else if (this.selectedLevelIndex < LEVELS.length - 1) {
         this.startLevel(this.selectedLevelIndex + 1);
       } else {
         this.showTitleScreen();
@@ -621,16 +715,19 @@ class HydraSpectroscope {
   }
 
   updateHud() {
-    const level = LEVELS[this.selectedLevelIndex];
+    const inSandbox = this.state === GameState.SANDBOX && this.activeLevel;
     const inChamber =
       this.activeLevel &&
       (this.state === GameState.PLAYING ||
         this.state === GameState.PAUSED ||
         this.state === GameState.LEVEL_COMPLETE);
+    const level = (inChamber && this.isPlaytestingCustom) || inSandbox
+      ? this.activeLevel
+      : LEVELS[this.selectedLevelIndex];
 
     let litCount = 0;
-    const totalTargets = inChamber ? this.activeLevel.targets.length : level.targets.length;
-    if (inChamber) {
+    const totalTargets = inChamber || inSandbox ? this.activeLevel.targets.length : level.targets.length;
+    if (inChamber || inSandbox) {
       const targets = this.activeLevel.targets;
       for (let i = 0; i < targets.length; i++) {
         if (targets[i].charge >= 1) litCount++;
@@ -640,13 +737,14 @@ class HydraSpectroscope {
     const parMoves = (inChamber ? this.activeLevel.parMoves : level.parMoves) || 1;
     const moves = inChamber ? this.moves : 0;
 
-    const hudKey = `${level.id}|${litCount}/${totalTargets}|${moves}/${parMoves}|${inChamber ? 1 : 0}`;
+    const hudKey = `${level.id}|${litCount}/${totalTargets}|${moves}/${parMoves}|${inChamber ? 1 : 0}|${inSandbox ? 1 : 0}`;
     if (this._lastHudKey === hudKey) {
       return;
     }
     this._lastHudKey = hudKey;
 
-    this.hudLevel.textContent = `${level.id} / ${GAME_CONFIG.totalLevels}`;
+    this.hudLevel.textContent =
+      this.isPlaytestingCustom || inSandbox ? 'CUSTOM' : `${level.id} / ${GAME_CONFIG.totalLevels}`;
     this.hudLevelName.textContent = level.name;
     if (this.levelPreviewDesc) {
       this.levelPreviewDesc.textContent = `${level.sector} — ${level.subtitle}`;
@@ -691,6 +789,7 @@ class HydraSpectroscope {
   showTitleScreen() {
     this.state = GameState.TITLE;
     this.activeLevel = null;
+    this.isPlaytestingCustom = false;
     this.input.reset();
     this.particles.clear();
     this.levelClearPending = false;
@@ -699,6 +798,10 @@ class HydraSpectroscope {
     this.pauseBtn.textContent = 'PAUSE';
     this.updateUndoButton();
     this.setHintVisible(false);
+    if (this.sandboxToolbar) {
+      this.sandboxToolbar.classList.remove('is-active');
+      this.sandboxToolbar.setAttribute('aria-hidden', 'true');
+    }
     this.loadingScreen.classList.remove('is-active');
     this.loadingScreen.setAttribute('aria-hidden', 'true');
     this.completeScreen.classList.remove('is-active');
@@ -714,6 +817,11 @@ class HydraSpectroscope {
   }
 
   startLevel(index) {
+    this.isPlaytestingCustom = false;
+    if (this.sandboxToolbar) {
+      this.sandboxToolbar.classList.remove('is-active');
+      this.sandboxToolbar.setAttribute('aria-hidden', 'true');
+    }
     this.selectLevel(index);
     const blueprint = LEVELS[this.selectedLevelIndex];
 
@@ -774,10 +882,163 @@ class HydraSpectroscope {
     this.input.updateCursor();
   }
 
+  openSandbox() {
+    this.isPlaytestingCustom = false;
+    this.state = GameState.SANDBOX;
+    this.input.reset();
+    this.particles.clear();
+    this.levelClearPending = false;
+    this.levelClearTimer = 0;
+    this.undoStack = [];
+    this.setHintVisible(false);
+    this.updateUndoButton();
+
+    this.titleScreen.classList.remove('is-active');
+    this.titleScreen.setAttribute('aria-hidden', 'true');
+    this.completeScreen.classList.remove('is-active');
+    this.completeScreen.setAttribute('aria-hidden', 'true');
+    this.pauseScreen.classList.remove('is-active');
+    this.pauseScreen.setAttribute('aria-hidden', 'true');
+    if (this.sandboxToolbar) {
+      this.sandboxToolbar.classList.add('is-active');
+      this.sandboxToolbar.setAttribute('aria-hidden', 'false');
+    }
+
+    this.syncSandboxPreview();
+    this.updateSandboxUI();
+    this.sound.setAmbientMode('menu');
+    this.updateHud();
+    this.input.updateCursor();
+  }
+
+  setSandboxStatus(message) {
+    if (this.sandboxStatusEl) {
+      this.sandboxStatusEl.textContent = message;
+    }
+  }
+
+  updateSandboxUI() {
+    if (this.sandboxToolbar) {
+      const toolBtns = this.sandboxToolbar.querySelectorAll('[data-tool]');
+      toolBtns.forEach((btn) => {
+        const active = btn.dataset.tool === this.sandbox.activeTool;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+    const sel = this.sandbox.getSelectedObject();
+    const canRotate = Boolean(
+      sel &&
+        (this.sandbox.selectedItem.kind === 'emitter' ||
+          this.sandbox.selectedItem.kind === 'node')
+    );
+    const canDelete = Boolean(sel && this.sandbox.selectedItem.kind !== 'emitter');
+    if (this.sbRotateBtn) {
+      this.sbRotateBtn.disabled = !canRotate;
+    }
+    if (this.sbDeleteBtn) {
+      this.sbDeleteBtn.disabled = !canDelete;
+    }
+  }
+
+  syncSandboxPreview() {
+    const bp = this.sandbox.blueprint;
+    this.activeLevel = this.sandbox.cloneBlueprint(bp);
+    this.beamSegments = [];
+    if (this.activeLevel) {
+      const trace = OpticsEngine.traceBeams(this.activeLevel, Infinity, (target) => {
+        target.isLit = true;
+        target.charge = 1;
+      });
+      this.beamSegments = trace.segments;
+      this.beamReach = trace.maxDist;
+    }
+    this.updateHud();
+  }
+
+  playtestCustomChamber() {
+    const bp = this.sandbox.blueprint;
+    if (!bp.targets || bp.targets.length === 0) {
+      this.setSandboxStatus('Add at least one Target aperture before playtesting.');
+      return;
+    }
+
+    this.isPlaytestingCustom = true;
+    if (this.sandboxToolbar) {
+      this.sandboxToolbar.classList.remove('is-active');
+      this.sandboxToolbar.setAttribute('aria-hidden', 'true');
+    }
+
+    this.activeLevel = this.sandbox.cloneBlueprint(bp);
+    this.selectedNodeIndex = 0;
+    this.hoveredNodeIndex = -1;
+    this.input.isDraggingNode = false;
+    this.levelTime = 0;
+    this.accumulator = 0;
+    this.sparkCooldown = 0;
+    this.beamSegments = [];
+    this.beamReach = 0;
+    this.transitionAlpha = this.isReducedMotion() ? 0 : 0.65;
+    this.levelClearPending = false;
+    this.levelClearTimer = 0;
+    this.moves = 0;
+    this.undoStack = [];
+    this.hintVisible = false;
+    this._isKeyRotating = false;
+    this.input.reset();
+    this.particles.clear();
+    this.state = GameState.PLAYING;
+    this.pauseBtn.textContent = 'PAUSE';
+    this.updateUndoButton();
+    this.setHintVisible(false);
+
+    this.titleScreen.classList.remove('is-active');
+    this.titleScreen.setAttribute('aria-hidden', 'true');
+    this.completeScreen.classList.remove('is-active');
+    this.completeScreen.setAttribute('aria-hidden', 'true');
+    this.pauseScreen.classList.remove('is-active');
+    this.pauseScreen.setAttribute('aria-hidden', 'true');
+    this.sound.setAmbientMode('playing');
+    this.sound.playLaserActivate(this.activeLevel.emitter.x);
+    this.updateHud();
+    this.input.updateCursor();
+  }
+
   completeCurrentLevel() {
     this.state = GameState.LEVEL_COMPLETE;
     this.setHintVisible(false);
     this.input.isDraggingNode = false;
+
+    const earnedStars = this.calculateStars(this.moves, this.activeLevel.parMoves);
+
+    if (this.isPlaytestingCustom) {
+      this.sound.setAmbientMode('complete');
+      this.sound.playLevelComplete();
+      this.completeEyebrow.textContent = 'CUSTOM CHAMBER STABILIZED';
+      this.completeTitle.textContent = 'PLAYTEST CLEAR';
+      this.completeSubtitle.textContent =
+        'Your custom optical chamber reached full resonance. Return to the editor or replay.';
+      if (this.completeStars) {
+        this.completeStars.innerHTML = this.renderStarsHtml(earnedStars);
+        this.completeStars.setAttribute('aria-label', `${earnedStars} of 3 stars earned`);
+      }
+      this.completeTime.textContent = `${this.levelTime.toFixed(1)}s`;
+      if (this.completeBest) {
+        this.completeBest.textContent = '--';
+      }
+      if (this.completeMoves) {
+        this.completeMoves.textContent = `${this.moves} / ${this.activeLevel.parMoves}`;
+      }
+      this.completeChamber.textContent = 'CUSTOM';
+      this.nextLevelBtn.textContent = 'BACK TO EDITOR';
+
+      this.completeScreen.classList.add('is-active');
+      this.completeScreen.setAttribute('aria-hidden', 'false');
+      this.updateHud();
+      this.input.updateCursor();
+      return;
+    }
+
     this.completedLevels.add(this.activeLevel.id);
 
     const prevBest = this.bestTimes[this.activeLevel.id];
@@ -785,7 +1046,6 @@ class HydraSpectroscope {
       this.bestTimes[this.activeLevel.id] = this.levelTime;
     }
 
-    const earnedStars = this.calculateStars(this.moves, this.activeLevel.parMoves);
     const prevStars = this.bestStars[this.activeLevel.id] || 0;
     if (earnedStars > prevStars) {
       this.bestStars[this.activeLevel.id] = earnedStars;
@@ -859,6 +1119,7 @@ class HydraSpectroscope {
       beamReach: this.beamReach,
       selectedNodeIndex: this.selectedNodeIndex,
       hoveredNodeIndex: this.hoveredNodeIndex,
+      sandboxSelected: this.sandbox ? this.sandbox.selectedItem : null,
       levelClearPending: this.levelClearPending,
       particles: this.particles,
     });

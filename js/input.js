@@ -82,6 +82,10 @@ class InputManager {
 
   updateCursor() {
     const game = this.game;
+    if (game.state === GameState.SANDBOX) {
+      this.canvas.style.cursor = game.sandbox.activeTool === 'select' ? 'grab' : 'crosshair';
+      return;
+    }
     if (game.state !== GameState.PLAYING) {
       this.canvas.style.cursor = 'default';
       return;
@@ -166,6 +170,27 @@ class InputManager {
       return;
     }
 
+    if (
+      event.key === 'Escape' &&
+      game.state === GameState.SANDBOX
+    ) {
+      if (!event.repeat) game.showTitleScreen();
+      return;
+    }
+
+    if (game.state === GameState.SANDBOX) {
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        if (!event.repeat) game.sandbox.deleteSelected();
+      } else if (event.code === 'KeyQ' || event.code === 'KeyE') {
+        const step = event.shiftKey ? Math.PI / 36 : Math.PI / 12;
+        game.sandbox.rotateSelected(event.code === 'KeyE' ? step : -step);
+      } else if (event.key === 'r' || event.key === 'R') {
+        if (!event.repeat) game.sandbox.rotateSelected(Math.PI / 12);
+      }
+      return;
+    }
+
     if (game.state !== GameState.PLAYING || !game.activeLevel) {
       return;
     }
@@ -215,6 +240,19 @@ class InputManager {
 
   handlePointerDown(event) {
     const game = this.game;
+    if (game.state === GameState.SANDBOX) {
+      game.sound.unlock();
+      const pos = this.getCanvasCoords(event);
+      game.sandbox.handlePointerDown(pos);
+      if (this.canvas.setPointerCapture) {
+        try {
+          this.canvas.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore
+        }
+      }
+      return;
+    }
     if (game.state !== GameState.PLAYING || !game.activeLevel) return;
     if (this.isDraggingNode && this.activePointerId !== null && event.pointerId !== this.activePointerId) {
       return;
@@ -250,6 +288,11 @@ class InputManager {
 
   handlePointerMove(event) {
     const game = this.game;
+    if (game.state === GameState.SANDBOX) {
+      const pos = this.getCanvasCoords(event);
+      game.sandbox.handlePointerMove(pos);
+      return;
+    }
     if (game.state !== GameState.PLAYING || !game.activeLevel) return;
     const pos = this.getCanvasCoords(event);
     if (event.pointerType !== 'touch') {
@@ -280,6 +323,19 @@ class InputManager {
   }
 
   handlePointerUp(event) {
+    if (this.game.state === GameState.SANDBOX) {
+      this.game.sandbox.handlePointerUp();
+      if (event && this.canvas.releasePointerCapture) {
+        try {
+          if (this.canvas.hasPointerCapture(event.pointerId)) {
+            this.canvas.releasePointerCapture(event.pointerId);
+          }
+        } catch {
+          // Ignore
+        }
+      }
+      return;
+    }
     if (event && event.pointerType === 'touch') {
       this.game.hoveredNodeIndex = -1;
     }
@@ -301,6 +357,13 @@ class InputManager {
 
   handleWheel(event) {
     const game = this.game;
+    if (game.state === GameState.SANDBOX) {
+      event.preventDefault();
+      if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;
+      const step = event.shiftKey ? 0.015 : 0.06;
+      game.sandbox.rotateSelected(Math.sign(event.deltaY) * step);
+      return;
+    }
     if (game.state !== GameState.PLAYING || !game.activeLevel) return;
     event.preventDefault();
     if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;

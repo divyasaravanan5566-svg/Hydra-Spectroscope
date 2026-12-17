@@ -949,3 +949,68 @@ body.high-contrast .hud-btn.is-active {
     0 20px 50px rgba(0, 0, 0, 0.7),
     0 0 36px rgba(244, 63, 142, 0.14);
 }
+
+/* Phase 18: Custom Chamber Sandbox Toolbar */
+.sandbox-toolbar {
+  display: none;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(11, 17, 32, 0.96);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sandbox-toolbar.is-active {
+  display: flex;
+}
+
+.sandbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sandbox-status {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--spec-cyan);
+}
+
+.sandbox-btn {
+  appearance: none;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 0.28rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.sandbox-btn:hover {
+  border-color: var(--spec-cyan);
+  background: rgba(34, 211, 238, 0.14);
+}
+
+.sandbox-btn.is-active {
+  border-color: var(--spec-amber);
+  color: var(--spec-amber);
+  background: rgba(251, 191, 36, 0.14);
+}
+
+.sandbox-btn-play {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: var(--spec-emerald);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.sandbox-btn-play:hover {
+  border-color: var(--spec-emerald);
+  background: rgba(52, 211, 153, 0.22);
+}

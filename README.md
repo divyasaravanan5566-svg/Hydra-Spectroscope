@@ -21,6 +21,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 - **Chamber Telemetry & 3-Star Ratings:** Live move counter (`MOVES / PAR`) in the HUD and completion summary, awarding 1–3 spectral stars based on move efficiency.
 - **Accessibility & Touch Polish:** Toggleable Reduced-Motion mode (`prefers-reduced-motion` aware) and Colorblind / High-Contrast Spectral mode (`COLOR: STD / HC` with distinct beam patterns and symbols), keyboard focus outlines, touch drag, and mobile `±15°` nudge controls.
 - **Persistence & Progress Summary:** Level-select progress bar (`chambers`, `stars`, `completion %`), per-chamber status (`COMPLETED` / `UNLOCKED` / `LOCKED`) with best times/moves/stars, and a safe **RESET PROGRESS** confirmation dialog that erases chamber records while preserving audio and accessibility settings.
+- **Custom Chamber Sandbox / Editor:** Build, move, rotate, delete, save, load, clear, and playtest custom optical puzzles (`SOURCE`, `MIRROR`, `SPLITTER`, `RED`/`GREEN`/`BLUE` filters, `RELAY`, `AMP`, `TARGET`, and `WALL`) in an isolated `localStorage` slot (`hydra_spectroscope_save_v1_custom`) without affecting campaign progress.
 
 ## Controls
 
@@ -50,6 +51,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 │   ├── renderer.js  # Canvas rendering for environments, beams, nodes, and locks
 │   ├── input.js     # Keyboard, mouse, pointer, and wheel input manager
 │   ├── storage.js   # Safe localStorage persistence and schema validation
+│   ├── sandbox.js   # Custom chamber sandbox editor, placement, and isolated save/load
 │   └── game.js      # Main game controller, fixed-timestep loop, and orchestration
 └── README.md        # Project documentation
 ```
