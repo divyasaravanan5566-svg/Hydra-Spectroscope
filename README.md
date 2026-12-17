@@ -1,0 +1,44 @@
+# HYDRA SPECTROSCOPE
+
+A 2D sci-fi action-puzzle optics game built with **HTML5**, **CSS3**, **Vanilla JavaScript**, and **HTML5 Canvas** (zero external frameworks or game engines).
+
+Redirect, reflect, and split high-energy spectral light beams across five containment chambers to energize every elemental lock.
+
+## Features
+
+- **5 Hand-Crafted Chambers** with distinct visual environments and progressive optical puzzles:
+  1. **Prism Calibration** — Single-mirror reflection basics (`Sector I • Cryo Optics`)
+  2. **Dual Refraction** — Beam splitting + secondary mirror routing (`Sector II • Prism Foundry`)
+  3. **Chromatic Cascade** — Three-mirror cascade with an oscillating containment shutter (`Sector III • Solar Conduit`)
+  4. **Hydra Convergence** — Dual-path splitter + twin outer mirrors + rhythmic shutter (`Sector IV • Bio-Optic Vault`)
+  5. **Core Singularity** — Mirror → splitter → mirror routing through synchronized opposing shutters (`Sector V • Singularity Core`)
+- **2D Raycasted Optics Engine:** Fixed-timestep (`60Hz`) simulation with exact ray-segment, ray-circle, and ray-AABB collision, smooth wavefront propagation, energy attenuation, and directional chevrons.
+- **Responsive Controls:** Mouse drag (with pointer capture), scroll wheel, and full keyboard support.
+- **Procedural Web Audio:** Ambient laboratory drone, rotation ticks, splitter chimes, lock-charging tones, and completion fanfare with mute toggle and master volume slider.
+- **Persistence:** Saves completed chambers, best times, and audio preferences in `localStorage`.
+
+## Controls
+
+| Action | Input |
+| :--- | :--- |
+| Rotate selected mirror/splitter | **Click & Drag** / **Mouse Wheel** / `A` `D` / `←` `→` |
+| Step rotate (`±15°`) | `Q` / `E` |
+| Fine precision aim | Hold `Shift` |
+| Select optical node | **Click node** / `Tab` / `Shift+Tab` / `1`–`9` |
+| Pause / Resume | `P` or **PAUSE** button |
+| Reset chamber | `R` or **RESET** button |
+| Toggle audio | `M` or **SFX** button |
+| Return to main menu | `Esc` or **MENU** button |
+
+## Project Structure
+
+```text
+├── index.html   # Game shell, HUD, loading, title, pause, and completion overlays
+├── style.css    # Responsive 16:9 layout, sci-fi glassmorphic UI, and animations
+├── script.js    # Game engine, raycasting, 5 levels, audio synthesizer, particles
+└── README.md    # Project documentation
+```
+
+## Running Locally
+
+Open `index.html` directly in any modern web browser, or serve the folder with any static HTTP server.

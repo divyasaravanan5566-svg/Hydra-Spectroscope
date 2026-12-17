@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYDRA SPECTROSCOPE</title>
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main class="viewport">
+    <section class="game-container" id="game-container" aria-label="Hydra Spectroscope Game">
+      <!-- Top HUD -->
+      <header class="hud" id="hud" aria-live="polite">
+        <div class="hud-group">
+          <span class="hud-badge">SPECTRAL LAB</span>
+          <span class="hud-title">HYDRA SPECTROSCOPE</span>
+        </div>
+        <div class="hud-group hud-stats">
+          <span class="hud-stat">LEVEL <strong id="hud-level">1 / 5</strong></span>
+          <span class="hud-stat" id="hud-level-name">Prism Calibration</span>
+          <span class="hud-stat hud-targets" id="hud-targets">TARGETS <strong>0 / 1</strong></span>
+          <button type="button" class="hud-btn" id="btn-sound" title="Toggle Audio (M)">SFX: ON</button>
+          <label class="volume-control" title="Master Volume">
+            <span class="volume-label">VOL</span>
+            <input type="range" id="volume-slider" min="0" max="100" value="75" aria-label="Master Volume" />
+          </label>
+          <button type="button" class="hud-btn" id="btn-pause" title="Pause / Resume (P)">PAUSE</button>
+          <button type="button" class="hud-btn" id="btn-reset" title="Reset Chamber (R)">RESET</button>
+          <button type="button" class="hud-btn" id="btn-menu" title="Return to Title Screen (Esc)">MENU</button>
+        </div>
+      </header>
+
+      <!-- Responsive Canvas Stage -->
+      <div class="canvas-wrapper">
+        <canvas id="game-canvas" width="1280" height="720">
+          Your browser does not support the HTML5 Canvas element.
+        </canvas>
+
+        <!-- Loading Screen Overlay -->
+        <div class="overlay overlay-loading is-active" id="loading-screen" role="status" aria-label="Loading game">
+          <div class="prism-loader" aria-hidden="true">
+            <div class="prism-triangle"></div>
+            <div class="spectral-beam beam-1"></div>
+            <div class="spectral-beam beam-2"></div>
+            <div class="spectral-beam beam-3"></div>
+          </div>
+          <h1 class="brand-title">HYDRA SPECTROSCOPE</h1>
+          <p class="loading-status" id="loading-status">Calibrating optical array...</p>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="loading-progress"></div>
+          </div>
+          <span class="loading-percent" id="loading-percent">0%</span>
+        </div>
+
+        <!-- Title Screen Overlay -->
+        <div class="overlay overlay-title" id="title-screen" aria-hidden="true">
+          <div class="title-content">
+            <p class="title-eyebrow">2D ACTION-PUZZLE OPTICS</p>
+            <h1 class="brand-title brand-title-lg">HYDRA SPECTROSCOPE</h1>
+            <p class="title-subtitle">
+              Split, refract, and redirect high-energy light beams across five containment chambers.
+            </p>
+
+            <div class="level-select" id="level-select" aria-label="Select Level">
+              <!-- Populated dynamically from LEVELS config -->
+            </div>
+            <p class="level-preview-desc" id="level-preview-desc"></p>
+
+            <div class="title-actions">
+              <button type="button" class="btn-primary" id="btn-start">START MISSION</button>
+            </div>
+            <p class="controls-hint">
+              Select a chamber above or press <kbd>Enter</kbd> to begin &bull; <kbd>Esc</kbd> for menu
+            </p>
+          </div>
+        </div>
+
+        <!-- Level Complete Overlay -->
+        <div class="overlay overlay-complete" id="level-complete-screen" aria-hidden="true">
+          <div class="title-content">
+            <p class="title-eyebrow" id="complete-eyebrow">CHAMBER STABILIZED</p>
+            <h2 class="brand-title brand-title-lg" id="complete-title">LEVEL 01 CLEAR</h2>
+            <p class="title-subtitle" id="complete-subtitle">
+              Optical resonance locked. Proceed to the next containment chamber.
+            </p>
+            <div class="complete-stats" id="complete-stats">
+              <span class="complete-pill">TIME <strong id="complete-time">0.0s</strong></span>
+              <span class="complete-pill">BEST <strong id="complete-best">0.0s</strong></span>
+              <span class="complete-pill">CHAMBER <strong id="complete-chamber">1 / 5</strong></span>
+            </div>
+            <div class="title-actions complete-actions">
+              <button type="button" class="btn-secondary" id="btn-replay">REPLAY</button>
+              <button type="button" class="btn-primary" id="btn-next-level">NEXT CHAMBER</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay overlay-pause" id="pause-screen" aria-hidden="true">
+          <div class="title-content">
+            <p class="title-eyebrow">SIMULATION SUSPENDED</p>
+            <h2 class="brand-title brand-title-lg">CHAMBER PAUSED</h2>
+            <p class="title-subtitle">
+              Optical array is on standby. Resume calibration or restart the current chamber.
+            </p>
+            <div class="title-actions complete-actions">
+              <button type="button" class="btn-secondary" id="btn-pause-menu">MAIN MENU</button>
+              <button type="button" class="btn-secondary" id="btn-pause-restart">RESTART</button>
+              <button type="button" class="btn-primary" id="btn-resume">RESUME</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
