@@ -162,6 +162,8 @@ class InputManager {
 
     if (event.key === 'r' || event.key === 'R') {
       if (!event.repeat) game.startLevel(game.selectedLevelIndex);
+    } else if (event.key === 'h' || event.key === 'H') {
+      if (!event.repeat) game.toggleHint();
     } else if (event.key === 'Tab') {
       event.preventDefault();
       const count = game.activeLevel.nodes.length;

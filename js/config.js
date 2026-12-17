@@ -55,6 +55,7 @@ const LEVELS = [
     name: 'Prism Calibration',
     sector: 'SECTOR I • CRYO OPTICS',
     subtitle: 'Rotate the deflector mirror to bounce the cyan beam into the upper elemental lock.',
+    hint: 'Rotate Mirror #1 to deflect the horizontal cyan beam straight up into the upper elemental lock.',
     parMoves: 2,
     beamColor: GAME_CONFIG.colors.cyan,
     environment: {
@@ -80,6 +81,7 @@ const LEVELS = [
     name: 'Dual Refraction',
     sector: 'SECTOR II • PRISM FOUNDRY',
     subtitle: 'Split the magenta beam and redirect the lower branch with the mirror to lock both cells.',
+    hint: 'Aim Splitter #1 horizontally so its upper branch hits Lock A, then select Mirror #2 (Tab or 2) to bounce the lower branch into Lock B.',
     parMoves: 3,
     beamColor: GAME_CONFIG.colors.magenta,
     environment: {
@@ -119,6 +121,7 @@ const LEVELS = [
     name: 'Chromatic Cascade',
     sector: 'SECTOR III • SOLAR CONDUIT',
     subtitle: 'Route amber light through three mirrors and time the oscillating containment shutter.',
+    hint: 'Form a U-shaped cascade across Mirrors #1, #2, and #3. Aim Mirror #3 downward so the lock charges whenever the shutter opens.',
     parMoves: 4,
     beamColor: GAME_CONFIG.colors.amber,
     environment: {
@@ -174,6 +177,7 @@ const LEVELS = [
     name: 'Hydra Convergence',
     sector: 'SECTOR IV • BIO-OPTIC VAULT',
     subtitle: 'Split the emerald beam across twin mirrors while clearing the upper rhythmic shutter.',
+    hint: 'Level Splitter #1 so both branches reach Mirrors #2 and #3, then aim both outer mirrors horizontally toward Locks A and B.',
     parMoves: 4,
     beamColor: GAME_CONFIG.colors.emerald,
     environment: {
@@ -239,6 +243,7 @@ const LEVELS = [
     name: 'Core Singularity',
     sector: 'SECTOR V • SINGULARITY CORE',
     subtitle: 'Align mirror, splitter, and secondary reflector to pierce synchronized dual shutters.',
+    hint: 'Bounce the beam up from Mirror #1 into Splitter #2, then align Mirror #3 horizontally so both locks charge during the opposing shutter overlap.',
     parMoves: 4,
     beamColor: GAME_CONFIG.colors.cyan,
     environment: {

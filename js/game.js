@@ -18,6 +18,10 @@ class HydraSpectroscope {
     this.startBtn = document.getElementById('btn-start');
     this.soundBtn = document.getElementById('btn-sound');
     this.volumeSlider = document.getElementById('volume-slider');
+    this.hintBtn = document.getElementById('btn-hint');
+    this.hintPanel = document.getElementById('hint-panel');
+    this.hintCloseBtn = document.getElementById('btn-hint-close');
+    this.hintTextEl = document.getElementById('hint-text');
     this.pauseBtn = document.getElementById('btn-pause');
     this.menuBtn = document.getElementById('btn-menu');
     this.resetBtn = document.getElementById('btn-reset');
@@ -73,6 +77,7 @@ class HydraSpectroscope {
     this.levelClearPending = false;
     this.levelClearTimer = 0;
     this.moves = 0;
+    this.hintVisible = false;
     this._isKeyRotating = false;
     this._lastHudKey = '';
 
@@ -184,6 +189,15 @@ class HydraSpectroscope {
       });
     }
     this.pauseBtn.addEventListener('click', () => this.togglePause());
+    if (this.hintBtn) {
+      this.hintBtn.addEventListener('click', () => this.toggleHint());
+    }
+    if (this.hintCloseBtn) {
+      this.hintCloseBtn.addEventListener('click', () => {
+        this.sound.playMenuClick();
+        this.setHintVisible(false);
+      });
+    }
     this.resumeBtn.addEventListener('click', () => this.resumeGame());
     this.pauseRestartBtn.addEventListener('click', () => {
       this.sound.playMenuClick();
@@ -237,6 +251,27 @@ class HydraSpectroscope {
     this.saveProgress();
   }
 
+  toggleHint() {
+    if (this.state !== GameState.PLAYING || !this.activeLevel) return;
+    this.sound.playMenuClick();
+    this.setHintVisible(!this.hintVisible);
+  }
+
+  setHintVisible(visible) {
+    this.hintVisible = Boolean(visible && this.activeLevel && this.state === GameState.PLAYING);
+    if (this.hintPanel) {
+      this.hintPanel.classList.toggle('is-active', this.hintVisible);
+      this.hintPanel.setAttribute('aria-hidden', String(!this.hintVisible));
+    }
+    if (this.hintTextEl && this.activeLevel) {
+      this.hintTextEl.textContent = this.activeLevel.hint || this.activeLevel.subtitle || '';
+    }
+    if (this.hintBtn) {
+      this.hintBtn.classList.toggle('is-active', this.hintVisible);
+      this.hintBtn.setAttribute('aria-expanded', String(this.hintVisible));
+    }
+  }
+
   togglePause() {
     if (this.state === GameState.PLAYING) {
       this.pauseGame();
@@ -261,6 +296,7 @@ class HydraSpectroscope {
     if (this.state !== GameState.PAUSED) return;
     this.state = GameState.PLAYING;
     this.pauseBtn.textContent = 'PAUSE';
+    this.setHintVisible(false);
     this.pauseScreen.classList.remove('is-active');
     this.pauseScreen.setAttribute('aria-hidden', 'true');
     this.sound.setAmbientMode('playing');
@@ -363,6 +399,7 @@ class HydraSpectroscope {
     this.levelClearPending = false;
     this.levelClearTimer = 0;
     this.pauseBtn.textContent = 'PAUSE';
+    this.setHintVisible(false);
     this.loadingScreen.classList.remove('is-active');
     this.loadingScreen.setAttribute('aria-hidden', 'true');
     this.completeScreen.classList.remove('is-active');
@@ -385,6 +422,7 @@ class HydraSpectroscope {
       name: blueprint.name,
       sector: blueprint.sector,
       subtitle: blueprint.subtitle,
+      hint: blueprint.hint || blueprint.subtitle || '',
       parMoves: blueprint.parMoves || 1,
       beamColor: blueprint.beamColor,
       environment: { ...blueprint.environment },
@@ -411,11 +449,13 @@ class HydraSpectroscope {
     this.levelClearPending = false;
     this.levelClearTimer = 0;
     this.moves = 0;
+    this.hintVisible = false;
     this._isKeyRotating = false;
     this.input.reset();
     this.particles.clear();
     this.state = GameState.PLAYING;
     this.pauseBtn.textContent = 'PAUSE';
+    this.setHintVisible(false);
 
     this.titleScreen.classList.remove('is-active');
     this.titleScreen.setAttribute('aria-hidden', 'true');
@@ -431,6 +471,7 @@ class HydraSpectroscope {
 
   completeCurrentLevel() {
     this.state = GameState.LEVEL_COMPLETE;
+    this.setHintVisible(false);
     this.input.isDraggingNode = false;
     this.completedLevels.add(this.activeLevel.id);
 

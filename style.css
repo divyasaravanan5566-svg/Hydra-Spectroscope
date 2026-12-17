@@ -544,6 +544,75 @@ body {
   opacity: 0.72;
 }
 
+.hud-btn.is-active {
+  border-color: var(--spec-amber);
+  color: var(--spec-amber);
+  background: rgba(251, 191, 36, 0.14);
+}
+
+/* Toggleable Hint Panel */
+.hint-panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: min(340px, calc(100% - 2rem));
+  padding: 0.85rem 1rem;
+  background: rgba(10, 16, 32, 0.9);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 2;
+}
+
+.hint-panel.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hint-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.hint-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--spec-amber);
+}
+
+.hint-close {
+  pointer-events: auto;
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(142, 163, 199, 0.3);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.hint-close:hover {
+  border-color: var(--spec-amber);
+  color: var(--spec-amber);
+}
+
+.hint-text {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
 .volume-control {
   display: inline-flex;
   align-items: center;

@@ -26,6 +26,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 | Step rotate (`±15°`) | `Q` / `E` |
 | Fine precision aim | Hold `Shift` |
 | Select optical node | **Click node** / `Tab` / `Shift+Tab` / `1`–`9` |
+| Toggle chamber hint | `H` or **HINT** button |
 | Pause / Resume | `P` or **PAUSE** button |
 | Reset chamber | `R` or **RESET** button |
 | Toggle audio | `M` or **SFX** button |

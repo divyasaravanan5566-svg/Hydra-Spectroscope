@@ -33,6 +33,7 @@
             <span class="volume-label">VOL</span>
             <input type="range" id="volume-slider" min="0" max="100" value="75" aria-label="Master Volume" />
           </label>
+          <button type="button" class="hud-btn" id="btn-hint" title="Toggle Hint &amp; Guide (H)" aria-expanded="false">HINT</button>
           <button type="button" class="hud-btn" id="btn-pause" title="Pause / Resume (P)">PAUSE</button>
           <button type="button" class="hud-btn" id="btn-reset" title="Reset Chamber (R)">RESET</button>
           <button type="button" class="hud-btn" id="btn-menu" title="Return to Title Screen (Esc)">MENU</button>
@@ -44,6 +45,15 @@
         <canvas id="game-canvas" width="1280" height="720">
           Your browser does not support the HTML5 Canvas element.
         </canvas>
+
+        <!-- Toggleable Hint & Guide Panel -->
+        <aside class="hint-panel" id="hint-panel" aria-live="polite" aria-hidden="true">
+          <div class="hint-header">
+            <span class="hint-badge">OPTICAL GUIDE</span>
+            <button type="button" class="hint-close" id="btn-hint-close" title="Hide Hint (H)" aria-label="Close Hint">&times;</button>
+          </div>
+          <p class="hint-text" id="hint-text"></p>
+        </aside>
 
         <!-- Loading Screen Overlay -->
         <div class="overlay overlay-loading is-active" id="loading-screen" role="status" aria-label="Loading game">
