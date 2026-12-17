@@ -8,6 +8,7 @@ const GAME_CONFIG = Object.freeze({
   canvas: {
     width: 1280,
     height: 720,
+    maxDpr: 2,
     backgroundColor: '#04070e',
     gridSize: 40,
   },

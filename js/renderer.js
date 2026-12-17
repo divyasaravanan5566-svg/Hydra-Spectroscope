@@ -12,7 +12,9 @@ class StageRenderer {
 
   render(state) {
     const ctx = this.ctx;
+    const dpr = state.dpr || 1;
     const { width, height, backgroundColor, gridSize } = GAME_CONFIG.canvas;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const levelForTheme = state.activeLevel || LEVELS[state.selectedLevelIndex];
     const env = levelForTheme && levelForTheme.environment;
 
@@ -39,7 +41,7 @@ class StageRenderer {
     ctx.fillRect(0, 0, width, height);
 
     if (env) {
-      this.renderEnvironment(env, width, height, state.elapsedTime);
+      this.renderEnvironment(env, width, height, state.reducedMotion ? 0 : state.elapsedTime);
     }
     this.renderGrid(width, height, gridSize, env ? env.gridColor : GAME_CONFIG.colors.grid);
 
@@ -222,19 +224,21 @@ class StageRenderer {
       ctx.lineTo(ex, ey);
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-      ctx.lineWidth = 2.4;
-      ctx.setLineDash([10, 22]);
-      ctx.lineDashOffset = -state.elapsedTime * 150;
-      ctx.beginPath();
-      ctx.moveTo(seg.x1, seg.y1);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      if (!state.reducedMotion) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([10, 22]);
+        ctx.lineDashOffset = -state.elapsedTime * 150;
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       if (visibleLen >= 75) {
         const spacing = 95;
-        const offset = (state.elapsedTime * 125) % spacing;
+        const offset = state.reducedMotion ? 0 : (state.elapsedTime * 125) % spacing;
         const ang = Math.atan2(seg.dy, seg.dx);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
         ctx.fillStyle = '#ffffff';
@@ -243,9 +247,11 @@ class StageRenderer {
           const cx = seg.x1 + seg.dx * d;
           const cy = seg.y1 + seg.dy * d;
 
-          ctx.beginPath();
-          ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
-          ctx.fill();
+          if (!state.reducedMotion) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
           ctx.save();
           ctx.translate(cx, cy);
@@ -262,7 +268,7 @@ class StageRenderer {
     ctx.restore();
 
     // 3. Emitter Node
-    const emitterPulse = 24 + Math.sin(state.elapsedTime * 3.5) * 3;
+    const emitterPulse = state.reducedMotion ? 24 : 24 + Math.sin(state.elapsedTime * 3.5) * 3;
     ctx.save();
     ctx.translate(emitter.x, emitter.y);
     ctx.strokeStyle = beamColor;
@@ -322,7 +328,9 @@ class StageRenderer {
 
       if (target.isLit && !isLocked) {
         ctx.save();
-        ctx.rotate(state.elapsedTime * 2.6);
+        if (!state.reducedMotion) {
+          ctx.rotate(state.elapsedTime * 2.6);
+        }
         ctx.strokeStyle = beamColor;
         ctx.globalAlpha = 0.75;
         ctx.lineWidth = 2;
@@ -437,7 +445,7 @@ class StageRenderer {
         ctx.stroke();
 
         if (node.isEnergized) {
-          const innerScale = 0.45 + Math.sin(state.elapsedTime * 5) * 0.08;
+          const innerScale = state.reducedMotion ? 0.45 : 0.45 + Math.sin(state.elapsedTime * 5) * 0.08;
           ctx.fillStyle = beamColor;
           ctx.globalAlpha = 0.55;
           ctx.beginPath();

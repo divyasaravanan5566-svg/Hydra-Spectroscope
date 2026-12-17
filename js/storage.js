@@ -17,6 +17,7 @@ class StorageManager {
       bestStars: {},
       soundEnabled: true,
       soundVolume: 0.75,
+      reducedMotion: null,
     };
   }
 
@@ -86,6 +87,10 @@ class StorageManager {
 
     if (typeof data.soundVolume === 'number' && Number.isFinite(data.soundVolume)) {
       clean.soundVolume = Math.max(0, Math.min(1, data.soundVolume));
+    }
+
+    if (typeof data.reducedMotion === 'boolean') {
+      clean.reducedMotion = data.reducedMotion;
     }
 
     return clean;

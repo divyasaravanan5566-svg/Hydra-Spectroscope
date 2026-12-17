@@ -97,8 +97,10 @@ class InputManager {
 
   getCanvasCoords(event) {
     const rect = this.canvas.getBoundingClientRect();
-    const scaleX = rect.width ? this.canvas.width / rect.width : 1;
-    const scaleY = rect.height ? this.canvas.height / rect.height : 1;
+    const logicalWidth = GAME_CONFIG.canvas.width;
+    const logicalHeight = GAME_CONFIG.canvas.height;
+    const scaleX = rect.width ? logicalWidth / rect.width : 1;
+    const scaleY = rect.height ? logicalHeight / rect.height : 1;
     return {
       x: (event.clientX - rect.left) * scaleX,
       y: (event.clientY - rect.top) * scaleY,

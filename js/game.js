@@ -18,6 +18,7 @@ class HydraSpectroscope {
     this.startBtn = document.getElementById('btn-start');
     this.soundBtn = document.getElementById('btn-sound');
     this.volumeSlider = document.getElementById('volume-slider');
+    this.motionBtn = document.getElementById('btn-motion');
     this.hintBtn = document.getElementById('btn-hint');
     this.undoBtn = document.getElementById('btn-undo');
     this.hintPanel = document.getElementById('hint-panel');
@@ -86,6 +87,13 @@ class HydraSpectroscope {
     this.hintVisible = false;
     this._isKeyRotating = false;
     this._lastHudKey = '';
+    this.dpr = 1;
+    this._resizeRaf = 0;
+    this.reducedMotionPref = null;
+    this._motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
 
     this.loadProgress();
     this.initCanvas();
@@ -116,6 +124,9 @@ class HydraSpectroscope {
     if (this.volumeSlider) {
       this.volumeSlider.value = String(Math.round(this.sound.volume * 100));
     }
+
+    this.reducedMotionPref = data.reducedMotion;
+    this.applyReducedMotion();
   }
 
   saveProgress() {
@@ -125,7 +136,33 @@ class HydraSpectroscope {
       bestStars: this.bestStars,
       soundEnabled: this.sound.enabled,
       soundVolume: this.sound.volume,
+      reducedMotion: this.reducedMotionPref,
     });
+  }
+
+  isReducedMotion() {
+    if (typeof this.reducedMotionPref === 'boolean') {
+      return this.reducedMotionPref;
+    }
+    return Boolean(this._motionQuery && this._motionQuery.matches);
+  }
+
+  applyReducedMotion() {
+    const active = this.isReducedMotion();
+    document.body.classList.toggle('reduced-motion', active);
+    this.particles.setReducedMotion(active);
+    if (this.motionBtn) {
+      this.motionBtn.textContent = active ? 'MOTION: REDUCED' : 'MOTION: FULL';
+      this.motionBtn.classList.toggle('is-active', active);
+      this.motionBtn.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  toggleReducedMotion() {
+    this.reducedMotionPref = !this.isReducedMotion();
+    this.applyReducedMotion();
+    this.sound.playMenuClick();
+    this.saveProgress();
   }
 
   calculateStars(moves, parMoves) {
@@ -144,8 +181,29 @@ class HydraSpectroscope {
   }
 
   initCanvas() {
-    this.canvas.width = GAME_CONFIG.canvas.width;
-    this.canvas.height = GAME_CONFIG.canvas.height;
+    this.resizeCanvas();
+  }
+
+  resizeCanvas() {
+    const maxDpr = GAME_CONFIG.canvas.maxDpr || 2;
+    const dpr = Math.min(maxDpr, Math.max(1, window.devicePixelRatio || 1));
+    const targetWidth = Math.round(GAME_CONFIG.canvas.width * dpr);
+    const targetHeight = Math.round(GAME_CONFIG.canvas.height * dpr);
+
+    if (this.canvas.width !== targetWidth || this.canvas.height !== targetHeight) {
+      this.canvas.width = targetWidth;
+      this.canvas.height = targetHeight;
+    }
+    this.dpr = dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  scheduleResize() {
+    if (this._resizeRaf) return;
+    this._resizeRaf = requestAnimationFrame(() => {
+      this._resizeRaf = 0;
+      this.resizeCanvas();
+    });
   }
 
   buildLevelSelector() {
@@ -192,6 +250,16 @@ class HydraSpectroscope {
         const vol = Number(event.target.value) / 100;
         this.sound.setVolume(vol);
         this.saveProgress();
+      });
+    }
+    if (this.motionBtn) {
+      this.motionBtn.addEventListener('click', () => this.toggleReducedMotion());
+    }
+    if (this._motionQuery && this._motionQuery.addEventListener) {
+      this._motionQuery.addEventListener('change', () => {
+        if (this.reducedMotionPref === null) {
+          this.applyReducedMotion();
+        }
       });
     }
     this.pauseBtn.addEventListener('click', () => this.togglePause());
@@ -259,6 +327,9 @@ class HydraSpectroscope {
     if (this.touchNextBtn) {
       this.touchNextBtn.addEventListener('click', () => this.selectNextNode(1));
     }
+
+    window.addEventListener('resize', () => this.scheduleResize());
+    window.addEventListener('orientationchange', () => this.scheduleResize());
 
     this.input.attach();
   }
@@ -538,7 +609,7 @@ class HydraSpectroscope {
     this.sparkCooldown = 0;
     this.beamSegments = [];
     this.beamReach = 0;
-    this.transitionAlpha = 0.65;
+    this.transitionAlpha = this.isReducedMotion() ? 0 : 0.65;
     this.levelClearPending = false;
     this.levelClearTimer = 0;
     this.moves = 0;
@@ -631,6 +702,8 @@ class HydraSpectroscope {
     }
 
     this.renderer.render({
+      dpr: this.dpr,
+      reducedMotion: this.isReducedMotion(),
       gameState: this.state,
       selectedLevelIndex: this.selectedLevelIndex,
       activeLevel: this.activeLevel,

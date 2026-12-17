@@ -801,3 +801,29 @@ body {
     padding: 0.85rem 1rem;
   }
 }
+
+/* Reduced-Motion Accessibility Mode */
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+body.reduced-motion .overlay,
+body.reduced-motion .overlay.is-active,
+body.reduced-motion .hint-panel,
+body.reduced-motion .hint-panel.is-active,
+body.reduced-motion .level-card:hover,
+body.reduced-motion .btn-primary:hover,
+body.reduced-motion .btn-secondary:hover {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-triangle,
+  .spectral-beam {
+    animation: none;
+  }
+}

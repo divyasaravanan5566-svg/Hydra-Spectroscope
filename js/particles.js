@@ -8,6 +8,14 @@ class ParticleSystem {
     this.maxParticles = maxParticles;
     this.particles = [];
     this.rings = [];
+    this.reducedMotion = false;
+  }
+
+  setReducedMotion(enabled) {
+    this.reducedMotion = Boolean(enabled);
+    if (this.reducedMotion) {
+      this.clear();
+    }
   }
 
   clear() {
@@ -16,6 +24,7 @@ class ParticleSystem {
   }
 
   spawn(x, y, color, count = 4, speed = 75, life = 0.38) {
+    if (this.reducedMotion) return;
     for (let i = 0; i < count; i++) {
       if (this.particles.length >= this.maxParticles) {
         this.particles.shift();
@@ -36,6 +45,7 @@ class ParticleSystem {
   }
 
   spawnRing(x, y, color, maxRadius = 70, life = 0.45) {
+    if (this.reducedMotion) return;
     if (this.rings.length >= 24) {
       this.rings.shift();
     }
