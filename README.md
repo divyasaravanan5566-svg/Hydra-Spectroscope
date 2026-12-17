@@ -42,7 +42,8 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 │   ├── optics.js    # 2D raycasting, mirror reflection, and prism splitting
 │   ├── renderer.js  # Canvas rendering for environments, beams, nodes, and locks
 │   ├── input.js     # Keyboard, mouse, pointer, and wheel input manager
-│   └── game.js      # Main game controller, fixed-timestep loop, and persistence
+│   ├── storage.js   # Safe localStorage persistence and schema validation
+│   └── game.js      # Main game controller, fixed-timestep loop, and orchestration
 └── README.md        # Project documentation
 ```
 

@@ -46,6 +46,7 @@ class HydraSpectroscope {
     this.particles = new ParticleSystem(GAME_CONFIG.engine.maxParticles);
     this.renderer = new StageRenderer(this.ctx);
     this.input = new InputManager(this.canvas, this);
+    this.storage = new StorageManager(GAME_CONFIG.engine.storageKey, LEVELS);
 
     this.state = GameState.LOADING;
     this.selectedLevelIndex = 0;
@@ -78,55 +79,34 @@ class HydraSpectroscope {
   }
 
   loadProgress() {
-    try {
-      const raw = window.localStorage.getItem(GAME_CONFIG.engine.storageKey);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (Array.isArray(data.completedLevels)) {
-        const validIds = new Set(LEVELS.map((l) => l.id));
-        this.completedLevels = new Set(data.completedLevels.filter((id) => validIds.has(id)));
-      }
-      if (data.bestTimes && typeof data.bestTimes === 'object') {
-        Object.entries(data.bestTimes).forEach(([id, time]) => {
-          if (typeof time === 'number' && Number.isFinite(time) && time >= 0) {
-            this.bestTimes[id] = time;
-          }
-        });
-      }
-      const nextUnfinished = LEVELS.findIndex((l) => !this.completedLevels.has(l.id));
-      if (nextUnfinished !== -1) {
-        this.selectedLevelIndex = nextUnfinished;
-      }
-      if (typeof data.soundEnabled === 'boolean') {
-        this.sound.enabled = data.soundEnabled;
-        if (this.soundBtn) {
-          this.soundBtn.textContent = data.soundEnabled ? 'SFX: ON' : 'SFX: OFF';
-          this.soundBtn.classList.toggle('is-muted', !data.soundEnabled);
-        }
-      }
-      if (typeof data.soundVolume === 'number' && Number.isFinite(data.soundVolume)) {
-        this.sound.volume = Math.max(0, Math.min(1, data.soundVolume));
-        if (this.volumeSlider) {
-          this.volumeSlider.value = String(Math.round(this.sound.volume * 100));
-        }
-      }
-    } catch {
-      // Ignore storage errors in restricted contexts
+    const data = this.storage.load();
+    this.completedLevels = new Set(data.completedLevels);
+    this.bestTimes = { ...data.bestTimes };
+
+    const nextUnfinished = LEVELS.findIndex((l) => !this.completedLevels.has(l.id));
+    if (nextUnfinished !== -1) {
+      this.selectedLevelIndex = nextUnfinished;
+    }
+
+    this.sound.enabled = data.soundEnabled;
+    if (this.soundBtn) {
+      this.soundBtn.textContent = data.soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+      this.soundBtn.classList.toggle('is-muted', !data.soundEnabled);
+    }
+
+    this.sound.volume = data.soundVolume;
+    if (this.volumeSlider) {
+      this.volumeSlider.value = String(Math.round(this.sound.volume * 100));
     }
   }
 
   saveProgress() {
-    try {
-      const payload = {
-        completedLevels: Array.from(this.completedLevels),
-        bestTimes: this.bestTimes,
-        soundEnabled: this.sound.enabled,
-        soundVolume: this.sound.volume,
-      };
-      window.localStorage.setItem(GAME_CONFIG.engine.storageKey, JSON.stringify(payload));
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
+    this.storage.save({
+      completedLevels: Array.from(this.completedLevels),
+      bestTimes: this.bestTimes,
+      soundEnabled: this.sound.enabled,
+      soundVolume: this.sound.volume,
+    });
   }
 
   initCanvas() {
