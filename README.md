@@ -33,10 +33,16 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 ## Project Structure
 
 ```text
-├── index.html   # Game shell, HUD, loading, title, pause, and completion overlays
-├── style.css    # Responsive 16:9 layout, sci-fi glassmorphic UI, and animations
-├── script.js    # Game engine, raycasting, 5 levels, audio synthesizer, particles
-└── README.md    # Project documentation
+├── index.html       # Game shell, HUD, loading, title, pause, and completion overlays
+├── style.css        # Responsive 16:9 layout, sci-fi glassmorphic UI, and animations
+├── js/
+│   ├── config.js    # Game configuration, level blueprints, and state enum
+│   ├── audio.js     # Procedural Web Audio synthesizer and ambient drone
+│   ├── particles.js # Pooled particle and shockwave ring system
+│   ├── optics.js    # 2D raycasting, mirror reflection, and prism splitting
+│   ├── renderer.js  # Canvas rendering for environments, beams, nodes, and locks
+│   └── game.js      # Main game controller, input, fixed-timestep loop, and persistence
+└── README.md        # Project documentation
 ```
 
 ## Running Locally
