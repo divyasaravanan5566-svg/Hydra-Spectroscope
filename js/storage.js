@@ -15,6 +15,7 @@ class StorageManager {
       completedLevels: [],
       bestTimes: {},
       bestStars: {},
+      bestMoves: {},
       soundEnabled: true,
       soundVolume: 0.75,
       reducedMotion: null,
@@ -82,6 +83,20 @@ class StorageManager {
       });
     }
 
+    if (data.bestMoves && typeof data.bestMoves === 'object' && !Array.isArray(data.bestMoves)) {
+      Object.entries(data.bestMoves).forEach(([key, moves]) => {
+        const numericId = Number(key);
+        if (
+          this.validLevelIds.has(numericId) &&
+          typeof moves === 'number' &&
+          Number.isInteger(moves) &&
+          moves >= 0
+        ) {
+          clean.bestMoves[numericId] = moves;
+        }
+      });
+    }
+
     if (typeof data.soundEnabled === 'boolean') {
       clean.soundEnabled = data.soundEnabled;
     }
@@ -122,5 +137,18 @@ class StorageManager {
     } catch {
       return false;
     }
+  }
+
+  resetProgress() {
+    const current = this.load();
+    const nextState = {
+      ...current,
+      completedLevels: [],
+      bestTimes: {},
+      bestStars: {},
+      bestMoves: {},
+    };
+    this.save(nextState);
+    return nextState;
   }
 }

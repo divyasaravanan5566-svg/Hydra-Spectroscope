@@ -133,7 +133,7 @@ class InputManager {
 
     if (event.key === 'Enter') {
       if (event.repeat) return;
-      if (game.state === GameState.TITLE) {
+      if (game.state === GameState.TITLE && !game.isResetConfirmOpen) {
         event.preventDefault();
         game.startLevel(game.selectedLevelIndex);
       } else if (game.state === GameState.LEVEL_COMPLETE) {
@@ -150,13 +150,19 @@ class InputManager {
       return;
     }
 
-    if (
-      event.key === 'Escape' &&
-      (game.state === GameState.PLAYING ||
+    if (event.key === 'Escape') {
+      if (event.repeat) return;
+      if (game.state === GameState.TITLE && game.isResetConfirmOpen) {
+        game.closeResetConfirm(true);
+        return;
+      }
+      if (
+        game.state === GameState.PLAYING ||
         game.state === GameState.PAUSED ||
-        game.state === GameState.LEVEL_COMPLETE)
-    ) {
-      if (!event.repeat) game.showTitleScreen();
+        game.state === GameState.LEVEL_COMPLETE
+      ) {
+        game.showTitleScreen();
+      }
       return;
     }
 

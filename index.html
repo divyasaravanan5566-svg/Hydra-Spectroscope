@@ -83,12 +83,24 @@
               Split, refract, and redirect high-energy light beams across five containment chambers.
             </p>
 
+            <div class="progress-summary" id="progress-summary" aria-label="Mission Progress Summary">
+              <div class="summary-stats">
+                <span class="summary-item">CHAMBERS <strong id="summary-chambers">0 / 5</strong></span>
+                <span class="summary-item">STARS <strong id="summary-stars">0 / 15 &#9733;</strong></span>
+                <span class="summary-item">COMPLETE <strong id="summary-percent">0%</strong></span>
+              </div>
+              <div class="summary-track" aria-hidden="true">
+                <div class="summary-fill" id="summary-progress-bar"></div>
+              </div>
+            </div>
+
             <div class="level-select" id="level-select" aria-label="Select Level">
               <!-- Populated dynamically from LEVELS config -->
             </div>
             <p class="level-preview-desc" id="level-preview-desc"></p>
 
-            <div class="title-actions">
+            <div class="title-actions complete-actions">
+              <button type="button" class="btn-secondary btn-danger" id="btn-reset-progress">RESET PROGRESS</button>
               <button type="button" class="btn-primary" id="btn-start">START MISSION</button>
             </div>
             <p class="controls-hint">
@@ -131,6 +143,21 @@
               <button type="button" class="btn-secondary" id="btn-pause-menu">MAIN MENU</button>
               <button type="button" class="btn-secondary" id="btn-pause-restart">RESTART</button>
               <button type="button" class="btn-primary" id="btn-resume">RESUME</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reset Progress Confirmation Overlay -->
+        <div class="overlay overlay-confirm" id="reset-confirm-screen" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title" aria-hidden="true">
+          <div class="title-content">
+            <p class="title-eyebrow">CONFIRM DATA PURGE</p>
+            <h2 class="brand-title brand-title-lg" id="reset-confirm-title">RESET PROGRESS?</h2>
+            <p class="title-subtitle">
+              This will permanently erase your completed chambers, best times, best move counts, and star ratings. Your audio and accessibility preferences will be preserved.
+            </p>
+            <div class="title-actions complete-actions">
+              <button type="button" class="btn-secondary" id="btn-reset-cancel">CANCEL</button>
+              <button type="button" class="btn-secondary btn-danger" id="btn-reset-confirm">CONFIRM RESET</button>
             </div>
           </div>
         </div>

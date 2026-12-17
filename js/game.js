@@ -56,6 +56,15 @@ class HydraSpectroscope {
     this.hudMoves = document.getElementById('hud-moves');
     this.levelPreviewDesc = document.getElementById('level-preview-desc');
 
+    this.summaryChambers = document.getElementById('summary-chambers');
+    this.summaryStars = document.getElementById('summary-stars');
+    this.summaryPercent = document.getElementById('summary-percent');
+    this.summaryProgressBar = document.getElementById('summary-progress-bar');
+    this.resetProgressBtn = document.getElementById('btn-reset-progress');
+    this.resetConfirmScreen = document.getElementById('reset-confirm-screen');
+    this.resetCancelBtn = document.getElementById('btn-reset-cancel');
+    this.resetConfirmBtn = document.getElementById('btn-reset-confirm');
+
     this.sound = new SoundEngine();
     this.particles = new ParticleSystem(GAME_CONFIG.engine.maxParticles);
     this.renderer = new StageRenderer(this.ctx);
@@ -67,6 +76,9 @@ class HydraSpectroscope {
     this.completedLevels = new Set();
     this.bestTimes = {};
     this.bestStars = {};
+    this.bestMoves = {};
+    this._isResettingProgress = false;
+    this.isResetConfirmOpen = false;
 
     this.elapsedTime = 0;
     this.levelTime = 0;
@@ -110,6 +122,7 @@ class HydraSpectroscope {
     this.completedLevels = new Set(data.completedLevels);
     this.bestTimes = { ...data.bestTimes };
     this.bestStars = { ...data.bestStars };
+    this.bestMoves = { ...data.bestMoves };
 
     const nextUnfinished = LEVELS.findIndex((l) => !this.completedLevels.has(l.id));
     if (nextUnfinished !== -1) {
@@ -138,6 +151,7 @@ class HydraSpectroscope {
       completedLevels: Array.from(this.completedLevels),
       bestTimes: this.bestTimes,
       bestStars: this.bestStars,
+      bestMoves: this.bestMoves,
       soundEnabled: this.sound.enabled,
       soundVolume: this.sound.volume,
       reducedMotion: this.reducedMotionPref,
@@ -235,8 +249,13 @@ class HydraSpectroscope {
       btn.type = 'button';
       const isSelected = index === this.selectedLevelIndex;
       const isCompleted = this.completedLevels.has(level.id);
+      const isUnlocked =
+        index === 0 || isCompleted || this.completedLevels.has(LEVELS[index - 1].id);
+      const statusText = isCompleted ? 'COMPLETED' : isUnlocked ? 'UNLOCKED' : 'LOCKED';
+      const statusClass = isCompleted ? 'is-completed' : isUnlocked ? 'is-unlocked' : 'is-locked';
       const best = this.bestTimes[level.id];
       const bestStar = this.bestStars[level.id] || 0;
+      const bestMove = this.bestMoves[level.id];
       btn.className =
         'level-card' +
         (isSelected ? ' is-selected' : '') +
@@ -247,7 +266,9 @@ class HydraSpectroscope {
       btn.innerHTML = `
         <span class="level-num">LVL 0${level.id}</span>
         <span class="level-label">${level.name}</span>
+        <span class="level-status ${statusClass}">${statusText}</span>
         ${bestStar > 0 ? `<span class="level-stars" aria-label="${bestStar} of 3 stars">${this.renderStarsHtml(bestStar)}</span>` : ''}
+        ${typeof bestMove === 'number' && Number.isInteger(bestMove) ? `<span class="level-best-moves">BEST ${bestMove} MOVES</span>` : ''}
         ${typeof best === 'number' && Number.isFinite(best) ? `<span class="level-best">${best.toFixed(1)}s</span>` : ''}
       `;
       btn.addEventListener('click', () => {
@@ -257,7 +278,91 @@ class HydraSpectroscope {
       this.levelSelectEl.appendChild(btn);
     });
 
+    this.updateProgressSummary();
     this.updateHud();
+  }
+
+  updateProgressSummary() {
+    const totalChambers = LEVELS.length;
+    const completedCount = this.completedLevels.size;
+    const maxStars = totalChambers * 3;
+    let totalStars = 0;
+    for (let i = 0; i < LEVELS.length; i++) {
+      totalStars += this.bestStars[LEVELS[i].id] || 0;
+    }
+    const percent = totalChambers > 0 ? Math.round((completedCount / totalChambers) * 100) : 0;
+
+    if (this.summaryChambers) {
+      this.summaryChambers.textContent = `${completedCount} / ${totalChambers}`;
+    }
+    if (this.summaryStars) {
+      this.summaryStars.innerHTML = `${totalStars} / ${maxStars} &#9733;`;
+    }
+    if (this.summaryPercent) {
+      this.summaryPercent.textContent = `${percent}%`;
+    }
+    if (this.summaryProgressBar) {
+      this.summaryProgressBar.style.width = `${percent}%`;
+    }
+    if (this.resetProgressBtn) {
+      const hasProgress =
+        completedCount > 0 ||
+        Object.keys(this.bestTimes).length > 0 ||
+        Object.keys(this.bestStars).length > 0 ||
+        Object.keys(this.bestMoves).length > 0;
+      this.resetProgressBtn.disabled = !hasProgress;
+    }
+  }
+
+  openResetConfirm() {
+    if (this.state !== GameState.TITLE || this.isResetConfirmOpen || this._isResettingProgress) {
+      return;
+    }
+    if (this.resetProgressBtn && this.resetProgressBtn.disabled) {
+      return;
+    }
+    this.isResetConfirmOpen = true;
+    this.sound.playMenuClick();
+    if (this.resetConfirmScreen) {
+      this.resetConfirmScreen.classList.add('is-active');
+      this.resetConfirmScreen.setAttribute('aria-hidden', 'false');
+    }
+    if (this.resetCancelBtn) {
+      this.resetCancelBtn.focus();
+    }
+  }
+
+  closeResetConfirm(playSound = true) {
+    if (!this.isResetConfirmOpen) return;
+    this.isResetConfirmOpen = false;
+    if (playSound) {
+      this.sound.playMenuClick();
+    }
+    if (this.resetConfirmScreen) {
+      this.resetConfirmScreen.classList.remove('is-active');
+      this.resetConfirmScreen.setAttribute('aria-hidden', 'true');
+    }
+    if (this.resetProgressBtn) {
+      this.resetProgressBtn.focus();
+    }
+  }
+
+  confirmResetProgress() {
+    if (this._isResettingProgress || !this.isResetConfirmOpen) return;
+    this._isResettingProgress = true;
+    try {
+      const nextState = this.storage.resetProgress();
+      this.completedLevels = new Set(nextState.completedLevels);
+      this.bestTimes = { ...nextState.bestTimes };
+      this.bestStars = { ...nextState.bestStars };
+      this.bestMoves = { ...nextState.bestMoves };
+      this.selectedLevelIndex = 0;
+      this.sound.playMenuClick();
+      this.closeResetConfirm(false);
+      this.buildLevelSelector();
+    } finally {
+      this._isResettingProgress = false;
+    }
   }
 
   bindEvents() {
@@ -265,6 +370,15 @@ class HydraSpectroscope {
       this.sound.playMenuClick();
       this.startLevel(this.selectedLevelIndex);
     });
+    if (this.resetProgressBtn) {
+      this.resetProgressBtn.addEventListener('click', () => this.openResetConfirm());
+    }
+    if (this.resetCancelBtn) {
+      this.resetCancelBtn.addEventListener('click', () => this.closeResetConfirm(true));
+    }
+    if (this.resetConfirmBtn) {
+      this.resetConfirmBtn.addEventListener('click', () => this.confirmResetProgress());
+    }
     this.soundBtn.addEventListener('click', () => this.toggleSound());
     if (this.volumeSlider) {
       this.volumeSlider.addEventListener('input', (event) => {
@@ -593,6 +707,7 @@ class HydraSpectroscope {
     this.pauseScreen.setAttribute('aria-hidden', 'true');
     this.titleScreen.classList.add('is-active');
     this.titleScreen.setAttribute('aria-hidden', 'false');
+    this.closeResetConfirm(false);
     this.sound.setAmbientMode('menu');
     this.buildLevelSelector();
     this.input.updateCursor();
@@ -674,6 +789,11 @@ class HydraSpectroscope {
     const prevStars = this.bestStars[this.activeLevel.id] || 0;
     if (earnedStars > prevStars) {
       this.bestStars[this.activeLevel.id] = earnedStars;
+    }
+
+    const prevMoves = this.bestMoves[this.activeLevel.id];
+    if (typeof prevMoves !== 'number' || this.moves < prevMoves) {
+      this.bestMoves[this.activeLevel.id] = this.moves;
     }
     this.saveProgress();
     this.sound.setAmbientMode('complete');

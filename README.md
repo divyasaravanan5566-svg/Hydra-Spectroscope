@@ -17,7 +17,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 - **Procedural Web Audio:** Stereo-spatialized Web Audio synthesizer (`SoundEngine`) with dynamics limiting, ambient laboratory crossfades (`menu`, `playing`, `paused`, `complete`), filter/relay/amplifier/lock SFX, mute toggle (`M` / **SFX**), and master volume slider (`VOL`).
 - **Chamber Telemetry & 3-Star Ratings:** Live move counter (`MOVES / PAR`) in the HUD and completion summary, awarding 1–3 spectral stars based on move efficiency.
 - **Accessibility & Touch Polish:** Toggleable Reduced-Motion mode (`prefers-reduced-motion` aware) and Colorblind / High-Contrast Spectral mode (`COLOR: STD / HC` with distinct beam patterns and symbols), keyboard focus outlines, touch drag, and mobile `±15°` nudge controls.
-- **Persistence:** Saves completed chambers, best times, best star ratings, audio preferences, reduced-motion, and high-contrast mode in `localStorage`.
+- **Persistence & Progress Summary:** Level-select progress bar (`chambers`, `stars`, `completion %`), per-chamber status (`COMPLETED` / `UNLOCKED` / `LOCKED`) with best times/moves/stars, and a safe **RESET PROGRESS** confirmation dialog that erases chamber records while preserving audio and accessibility settings.
 
 ## Controls
 
