@@ -1,0 +1,265 @@
+'use strict';
+
+/**
+ * Centralized keyboard, mouse, pointer, and wheel input manager for HYDRA SPECTROSCOPE.
+ */
+class InputManager {
+  constructor(canvas, game) {
+    this.canvas = canvas;
+    this.game = game;
+
+    this.keys = new Set();
+    this.isDraggingNode = false;
+    this.dragAngleOffset = 0;
+    this._attached = false;
+
+    this._onKeyDown = (event) => this.handleKeyDown(event);
+    this._onKeyUp = (event) => this.keys.delete(event.code);
+    this._onBlur = () => {
+      this.reset();
+      this.updateCursor();
+    };
+    this._onPointerDown = (event) => this.handlePointerDown(event);
+    this._onPointerMove = (event) => this.handlePointerMove(event);
+    this._onPointerUp = (event) => this.handlePointerUp(event);
+    this._onWheel = (event) => this.handleWheel(event);
+  }
+
+  attach() {
+    if (this._attached) return;
+    this._attached = true;
+
+    window.addEventListener('keydown', this._onKeyDown);
+    window.addEventListener('keyup', this._onKeyUp);
+    window.addEventListener('blur', this._onBlur);
+
+    this.canvas.addEventListener('pointerdown', this._onPointerDown);
+    window.addEventListener('pointermove', this._onPointerMove);
+    window.addEventListener('pointerup', this._onPointerUp);
+    window.addEventListener('pointercancel', this._onPointerUp);
+    this.canvas.addEventListener('wheel', this._onWheel, { passive: false });
+  }
+
+  destroy() {
+    if (!this._attached) return;
+    this._attached = false;
+
+    window.removeEventListener('keydown', this._onKeyDown);
+    window.removeEventListener('keyup', this._onKeyUp);
+    window.removeEventListener('blur', this._onBlur);
+
+    this.canvas.removeEventListener('pointerdown', this._onPointerDown);
+    window.removeEventListener('pointermove', this._onPointerMove);
+    window.removeEventListener('pointerup', this._onPointerUp);
+    window.removeEventListener('pointercancel', this._onPointerUp);
+    this.canvas.removeEventListener('wheel', this._onWheel);
+  }
+
+  reset() {
+    this.keys.clear();
+    this.isDraggingNode = false;
+  }
+
+  isFineAim() {
+    return this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+  }
+
+  getRotationDirection() {
+    let dir = 0;
+    if (this.keys.has('ArrowLeft') || this.keys.has('KeyA')) dir -= 1;
+    if (this.keys.has('ArrowRight') || this.keys.has('KeyD')) dir += 1;
+    return dir;
+  }
+
+  updateCursor() {
+    const game = this.game;
+    if (game.state !== GameState.PLAYING) {
+      this.canvas.style.cursor = 'default';
+      return;
+    }
+    if (this.isDraggingNode) {
+      this.canvas.style.cursor = 'grabbing';
+    } else if (game.hoveredNodeIndex !== -1) {
+      this.canvas.style.cursor = 'grab';
+    } else {
+      this.canvas.style.cursor = 'crosshair';
+    }
+  }
+
+  getCanvasCoords(event) {
+    const rect = this.canvas.getBoundingClientRect();
+    const scaleX = rect.width ? this.canvas.width / rect.width : 1;
+    const scaleY = rect.height ? this.canvas.height / rect.height : 1;
+    return {
+      x: (event.clientX - rect.left) * scaleX,
+      y: (event.clientY - rect.top) * scaleY,
+    };
+  }
+
+  findNodeAt(x, y) {
+    const level = this.game.activeLevel;
+    if (!level) return -1;
+    const hitRadius = 38;
+    for (let i = 0; i < level.nodes.length; i++) {
+      const node = level.nodes[i];
+      const dx = x - node.x;
+      const dy = y - node.y;
+      if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  handleKeyDown(event) {
+    const game = this.game;
+    this.keys.add(event.code);
+
+    if (event.key === 'm' || event.key === 'M') {
+      if (!event.repeat) game.toggleSound();
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      if (event.repeat) return;
+      if (game.state === GameState.TITLE) {
+        event.preventDefault();
+        game.startLevel(game.selectedLevelIndex);
+      } else if (game.state === GameState.LEVEL_COMPLETE) {
+        event.preventDefault();
+        game.nextLevelBtn.click();
+      }
+      return;
+    }
+
+    if (event.key === 'p' || event.key === 'P') {
+      if (!event.repeat && (game.state === GameState.PLAYING || game.state === GameState.PAUSED)) {
+        game.togglePause();
+      }
+      return;
+    }
+
+    if (
+      event.key === 'Escape' &&
+      (game.state === GameState.PLAYING ||
+        game.state === GameState.PAUSED ||
+        game.state === GameState.LEVEL_COMPLETE)
+    ) {
+      if (!event.repeat) game.showTitleScreen();
+      return;
+    }
+
+    if (game.state !== GameState.PLAYING || !game.activeLevel) {
+      return;
+    }
+
+    if (event.key === 'r' || event.key === 'R') {
+      if (!event.repeat) game.startLevel(game.selectedLevelIndex);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      const count = game.activeLevel.nodes.length;
+      if (count > 0) {
+        const dir = event.shiftKey ? -1 : 1;
+        game.selectedNodeIndex = (game.selectedNodeIndex + dir + count) % count;
+        game.sound.playSelect();
+      }
+    } else if (event.code === 'KeyQ' || event.code === 'KeyE') {
+      const node = game.activeLevel.nodes[game.selectedNodeIndex];
+      if (node) {
+        const step = event.shiftKey ? Math.PI / 36 : Math.PI / 12;
+        node.angle += event.code === 'KeyE' ? step : -step;
+        game.sound.playRotate();
+      }
+    } else if (event.key >= '1' && event.key <= '9') {
+      if (event.repeat) return;
+      const idx = Number(event.key) - 1;
+      if (idx < game.activeLevel.nodes.length) {
+        game.selectedNodeIndex = idx;
+        game.sound.playSelect();
+      }
+    }
+  }
+
+  handlePointerDown(event) {
+    const game = this.game;
+    if (game.state !== GameState.PLAYING || !game.activeLevel) return;
+    game.sound.unlock();
+    const pos = this.getCanvasCoords(event);
+    const hitIdx = this.findNodeAt(pos.x, pos.y);
+    if (hitIdx !== -1) {
+      if (game.selectedNodeIndex !== hitIdx) {
+        game.sound.playSelect();
+      }
+      game.selectedNodeIndex = hitIdx;
+      this.isDraggingNode = true;
+      const node = game.activeLevel.nodes[hitIdx];
+      const dx = pos.x - node.x;
+      const dy = pos.y - node.y;
+      const pointerAngle = dx * dx + dy * dy >= 64 ? Math.atan2(dy, dx) : 0;
+      this.dragAngleOffset = node.angle - pointerAngle;
+      if (this.canvas.setPointerCapture) {
+        try {
+          this.canvas.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore if pointer capture is unsupported
+        }
+      }
+      this.updateCursor();
+    }
+  }
+
+  handlePointerMove(event) {
+    const game = this.game;
+    if (game.state !== GameState.PLAYING || !game.activeLevel) return;
+    const pos = this.getCanvasCoords(event);
+    game.hoveredNodeIndex = this.findNodeAt(pos.x, pos.y);
+
+    if (this.isDraggingNode) {
+      const node = game.activeLevel.nodes[game.selectedNodeIndex];
+      if (node) {
+        const dx = pos.x - node.x;
+        const dy = pos.y - node.y;
+        if (dx * dx + dy * dy >= 64) {
+          const pointerAngle = Math.atan2(dy, dx);
+          const nextAngle = pointerAngle + this.dragAngleOffset;
+          if (Math.abs(nextAngle - node.angle) > 0.015) {
+            game.sound.playRotate();
+          }
+          node.angle = nextAngle;
+        }
+      }
+    }
+    this.updateCursor();
+  }
+
+  handlePointerUp(event) {
+    if (this.isDraggingNode) {
+      this.isDraggingNode = false;
+      if (event && this.canvas.releasePointerCapture) {
+        try {
+          if (this.canvas.hasPointerCapture(event.pointerId)) {
+            this.canvas.releasePointerCapture(event.pointerId);
+          }
+        } catch {
+          // Ignore if pointer capture is unsupported
+        }
+      }
+      this.updateCursor();
+    }
+  }
+
+  handleWheel(event) {
+    const game = this.game;
+    if (game.state !== GameState.PLAYING || !game.activeLevel) return;
+    event.preventDefault();
+    if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;
+
+    const targetIdx =
+      game.hoveredNodeIndex !== -1 ? game.hoveredNodeIndex : game.selectedNodeIndex;
+    const node = game.activeLevel.nodes[targetIdx];
+    if (!node) return;
+    const step = event.shiftKey ? 0.015 : 0.06;
+    node.angle += Math.sign(event.deltaY) * step;
+    game.sound.playRotate();
+  }
+}

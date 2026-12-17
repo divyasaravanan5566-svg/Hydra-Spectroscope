@@ -41,7 +41,8 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 │   ├── particles.js # Pooled particle and shockwave ring system
 │   ├── optics.js    # 2D raycasting, mirror reflection, and prism splitting
 │   ├── renderer.js  # Canvas rendering for environments, beams, nodes, and locks
-│   └── game.js      # Main game controller, input, fixed-timestep loop, and persistence
+│   ├── input.js     # Keyboard, mouse, pointer, and wheel input manager
+│   └── game.js      # Main game controller, fixed-timestep loop, and persistence
 └── README.md        # Project documentation
 ```
 

@@ -45,6 +45,7 @@ class HydraSpectroscope {
     this.sound = new SoundEngine();
     this.particles = new ParticleSystem(GAME_CONFIG.engine.maxParticles);
     this.renderer = new StageRenderer(this.ctx);
+    this.input = new InputManager(this.canvas, this);
 
     this.state = GameState.LOADING;
     this.selectedLevelIndex = 0;
@@ -61,14 +62,11 @@ class HydraSpectroscope {
     this.activeLevel = null;
     this.selectedNodeIndex = 0;
     this.hoveredNodeIndex = -1;
-    this.isDraggingNode = false;
-    this.dragAngleOffset = 0;
     this.beamSegments = [];
     this.beamReach = 0;
     this.transitionAlpha = 0;
     this.levelClearPending = false;
     this.levelClearTimer = 0;
-    this.keys = new Set();
     this._lastHudKey = '';
 
     this.loadProgress();
@@ -224,102 +222,7 @@ class HydraSpectroscope {
       }
     });
 
-    window.addEventListener('keydown', (event) => {
-      this.keys.add(event.code);
-
-      if (event.key === 'm' || event.key === 'M') {
-        if (!event.repeat) this.toggleSound();
-        return;
-      }
-
-      if (event.key === 'Enter') {
-        if (event.repeat) return;
-        if (this.state === GameState.TITLE) {
-          event.preventDefault();
-          this.startLevel(this.selectedLevelIndex);
-        } else if (this.state === GameState.LEVEL_COMPLETE) {
-          event.preventDefault();
-          this.nextLevelBtn.click();
-        }
-        return;
-      }
-
-      if (event.key === 'p' || event.key === 'P') {
-        if (!event.repeat && (this.state === GameState.PLAYING || this.state === GameState.PAUSED)) {
-          this.togglePause();
-        }
-        return;
-      }
-
-      if (
-        event.key === 'Escape' &&
-        (this.state === GameState.PLAYING ||
-          this.state === GameState.PAUSED ||
-          this.state === GameState.LEVEL_COMPLETE)
-      ) {
-        if (!event.repeat) this.showTitleScreen();
-        return;
-      }
-
-      if (this.state !== GameState.PLAYING || !this.activeLevel) {
-        return;
-      }
-
-      if (event.key === 'r' || event.key === 'R') {
-        if (!event.repeat) this.startLevel(this.selectedLevelIndex);
-      } else if (event.key === 'Tab') {
-        event.preventDefault();
-        const count = this.activeLevel.nodes.length;
-        if (count > 0) {
-          const dir = event.shiftKey ? -1 : 1;
-          this.selectedNodeIndex = (this.selectedNodeIndex + dir + count) % count;
-          this.sound.playSelect();
-        }
-      } else if (event.code === 'KeyQ' || event.code === 'KeyE') {
-        const node = this.activeLevel.nodes[this.selectedNodeIndex];
-        if (node) {
-          const step = event.shiftKey ? Math.PI / 36 : Math.PI / 12;
-          node.angle += event.code === 'KeyE' ? step : -step;
-          this.sound.playRotate();
-        }
-      } else if (event.key >= '1' && event.key <= '9') {
-        if (event.repeat) return;
-        const idx = Number(event.key) - 1;
-        if (idx < this.activeLevel.nodes.length) {
-          this.selectedNodeIndex = idx;
-          this.sound.playSelect();
-        }
-      }
-    });
-
-    window.addEventListener('keyup', (event) => {
-      this.keys.delete(event.code);
-    });
-    window.addEventListener('blur', () => {
-      this.keys.clear();
-      this.isDraggingNode = false;
-      this.updateCanvasCursor();
-    });
-
-    this.canvas.addEventListener('pointerdown', (event) => this.handlePointerDown(event));
-    window.addEventListener('pointermove', (event) => this.handlePointerMove(event));
-    window.addEventListener('pointerup', (event) => this.handlePointerUp(event));
-    window.addEventListener('pointercancel', (event) => this.handlePointerUp(event));
-    this.canvas.addEventListener(
-      'wheel',
-      (event) => {
-        if (this.state !== GameState.PLAYING || !this.activeLevel) return;
-        event.preventDefault();
-        const targetIdx =
-          this.hoveredNodeIndex !== -1 ? this.hoveredNodeIndex : this.selectedNodeIndex;
-        const node = this.activeLevel.nodes[targetIdx];
-        if (!node) return;
-        const step = event.shiftKey ? 0.015 : 0.06;
-        node.angle += Math.sign(event.deltaY) * step;
-        this.sound.playRotate();
-      },
-      { passive: false }
-    );
+    this.input.attach();
   }
 
   toggleSound() {
@@ -340,14 +243,13 @@ class HydraSpectroscope {
   pauseGame() {
     if (this.state !== GameState.PLAYING) return;
     this.state = GameState.PAUSED;
-    this.isDraggingNode = false;
-    this.keys.clear();
+    this.input.reset();
     this.pauseBtn.textContent = 'RESUME';
     this.pauseScreen.classList.add('is-active');
     this.pauseScreen.setAttribute('aria-hidden', 'false');
     this.sound.setAmbientMode('paused');
     this.sound.playPause();
-    this.updateCanvasCursor();
+    this.input.updateCursor();
   }
 
   resumeGame() {
@@ -358,111 +260,7 @@ class HydraSpectroscope {
     this.pauseScreen.setAttribute('aria-hidden', 'true');
     this.sound.setAmbientMode('playing');
     this.sound.playResume();
-    this.updateCanvasCursor();
-  }
-
-  getCanvasCoords(event) {
-    const rect = this.canvas.getBoundingClientRect();
-    const scaleX = rect.width ? this.canvas.width / rect.width : 1;
-    const scaleY = rect.height ? this.canvas.height / rect.height : 1;
-    return {
-      x: (event.clientX - rect.left) * scaleX,
-      y: (event.clientY - rect.top) * scaleY,
-    };
-  }
-
-  findNodeAt(x, y) {
-    if (!this.activeLevel) return -1;
-    const hitRadius = 38;
-    for (let i = 0; i < this.activeLevel.nodes.length; i++) {
-      const node = this.activeLevel.nodes[i];
-      const dx = x - node.x;
-      const dy = y - node.y;
-      if (dx * dx + dy * dy <= hitRadius * hitRadius) {
-        return i;
-      }
-    }
-    return -1;
-  }
-
-  updateCanvasCursor() {
-    if (this.state !== GameState.PLAYING) {
-      this.canvas.style.cursor = 'default';
-      return;
-    }
-    if (this.isDraggingNode) {
-      this.canvas.style.cursor = 'grabbing';
-    } else if (this.hoveredNodeIndex !== -1) {
-      this.canvas.style.cursor = 'grab';
-    } else {
-      this.canvas.style.cursor = 'crosshair';
-    }
-  }
-
-  handlePointerDown(event) {
-    if (this.state !== GameState.PLAYING || !this.activeLevel) return;
-    this.sound.unlock();
-    const pos = this.getCanvasCoords(event);
-    const hitIdx = this.findNodeAt(pos.x, pos.y);
-    if (hitIdx !== -1) {
-      if (this.selectedNodeIndex !== hitIdx) {
-        this.sound.playSelect();
-      }
-      this.selectedNodeIndex = hitIdx;
-      this.isDraggingNode = true;
-      const node = this.activeLevel.nodes[hitIdx];
-      const dx = pos.x - node.x;
-      const dy = pos.y - node.y;
-      const pointerAngle = dx * dx + dy * dy >= 64 ? Math.atan2(dy, dx) : 0;
-      this.dragAngleOffset = node.angle - pointerAngle;
-      if (this.canvas.setPointerCapture) {
-        try {
-          this.canvas.setPointerCapture(event.pointerId);
-        } catch {
-          // Ignore if pointer capture is unsupported
-        }
-      }
-      this.updateCanvasCursor();
-    }
-  }
-
-  handlePointerMove(event) {
-    if (this.state !== GameState.PLAYING || !this.activeLevel) return;
-    const pos = this.getCanvasCoords(event);
-    this.hoveredNodeIndex = this.findNodeAt(pos.x, pos.y);
-
-    if (this.isDraggingNode) {
-      const node = this.activeLevel.nodes[this.selectedNodeIndex];
-      if (node) {
-        const dx = pos.x - node.x;
-        const dy = pos.y - node.y;
-        if (dx * dx + dy * dy >= 64) {
-          const pointerAngle = Math.atan2(dy, dx);
-          const nextAngle = pointerAngle + this.dragAngleOffset;
-          if (Math.abs(nextAngle - node.angle) > 0.015) {
-            this.sound.playRotate();
-          }
-          node.angle = nextAngle;
-        }
-      }
-    }
-    this.updateCanvasCursor();
-  }
-
-  handlePointerUp(event) {
-    if (this.isDraggingNode) {
-      this.isDraggingNode = false;
-      if (event && this.canvas.releasePointerCapture) {
-        try {
-          if (this.canvas.hasPointerCapture(event.pointerId)) {
-            this.canvas.releasePointerCapture(event.pointerId);
-          }
-        } catch {
-          // Ignore if pointer capture is unsupported
-        }
-      }
-      this.updateCanvasCursor();
-    }
+    this.input.updateCursor();
   }
 
   selectLevel(index) {
@@ -541,8 +339,7 @@ class HydraSpectroscope {
   showTitleScreen() {
     this.state = GameState.TITLE;
     this.activeLevel = null;
-    this.isDraggingNode = false;
-    this.keys.clear();
+    this.input.reset();
     this.particles.clear();
     this.levelClearPending = false;
     this.levelClearTimer = 0;
@@ -557,7 +354,7 @@ class HydraSpectroscope {
     this.titleScreen.setAttribute('aria-hidden', 'false');
     this.sound.setAmbientMode('menu');
     this.buildLevelSelector();
-    this.updateCanvasCursor();
+    this.input.updateCursor();
   }
 
   startLevel(index) {
@@ -584,7 +381,7 @@ class HydraSpectroscope {
 
     this.selectedNodeIndex = 0;
     this.hoveredNodeIndex = -1;
-    this.isDraggingNode = false;
+    this.input.isDraggingNode = false;
     this.levelTime = 0;
     this.accumulator = 0;
     this.sparkCooldown = 0;
@@ -606,12 +403,12 @@ class HydraSpectroscope {
     this.sound.setAmbientMode('playing');
     this.sound.playLaserActivate();
     this.updateHud();
-    this.updateCanvasCursor();
+    this.input.updateCursor();
   }
 
   completeCurrentLevel() {
     this.state = GameState.LEVEL_COMPLETE;
-    this.isDraggingNode = false;
+    this.input.isDraggingNode = false;
     this.completedLevels.add(this.activeLevel.id);
 
     const prevBest = this.bestTimes[this.activeLevel.id];
@@ -643,7 +440,7 @@ class HydraSpectroscope {
     this.completeScreen.classList.add('is-active');
     this.completeScreen.setAttribute('aria-hidden', 'false');
     this.updateHud();
-    this.updateCanvasCursor();
+    this.input.updateCursor();
   }
 
   loop(timestamp) {
@@ -702,17 +499,11 @@ class HydraSpectroscope {
 
     const node = this.activeLevel.nodes[this.selectedNodeIndex];
     if (node) {
-      const fine =
-        this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')
-          ? GAME_CONFIG.optics.fineRotateMultiplier
-          : 1;
-      const speed = GAME_CONFIG.optics.rotateSpeedRad * fine;
-      if (this.keys.has('ArrowLeft') || this.keys.has('KeyA')) {
-        node.angle -= speed * dt;
-        this.sound.playRotate();
-      }
-      if (this.keys.has('ArrowRight') || this.keys.has('KeyD')) {
-        node.angle += speed * dt;
+      const rotDir = this.input.getRotationDirection();
+      if (rotDir !== 0) {
+        const fine = this.input.isFineAim() ? GAME_CONFIG.optics.fineRotateMultiplier : 1;
+        const speed = GAME_CONFIG.optics.rotateSpeedRad * fine;
+        node.angle += rotDir * speed * dt;
         this.sound.playRotate();
       }
     }
