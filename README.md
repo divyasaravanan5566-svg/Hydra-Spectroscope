@@ -22,8 +22,8 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 
 | Action | Input |
 | :--- | :--- |
-| Rotate selected mirror/splitter | **Click & Drag** / **Mouse Wheel** / `A` `D` / `←` `→` |
-| Step rotate (`±15°`) | `Q` / `E` |
+| Rotate selected mirror/splitter/relay | **Click & Drag** / **Touch Drag** / **Mouse Wheel** / `A` `D` / `←` `→` |
+| Step rotate (`±15°`) | `Q` / `E` or **◀ -15° / +15° ▶** touch buttons |
 | Fine precision aim | Hold `Shift` |
 | Select optical node | **Click node** / `Tab` / `Shift+Tab` / `1`–`9` |
 | Toggle chamber hint | `H` or **HINT** button |

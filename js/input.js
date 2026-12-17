@@ -10,6 +10,7 @@ class InputManager {
 
     this.keys = new Set();
     this.isDraggingNode = false;
+    this.activePointerId = null;
     this.dragAngleOffset = 0;
     this.dragStartAngle = 0;
     this.dragMoved = false;
@@ -62,6 +63,7 @@ class InputManager {
   reset() {
     this.keys.clear();
     this.isDraggingNode = false;
+    this.activePointerId = null;
     this.dragMoved = false;
     this._lastWheelMoveAt = 0;
     this._lastWheelNodeIdx = -1;
@@ -103,10 +105,9 @@ class InputManager {
     };
   }
 
-  findNodeAt(x, y) {
+  findNodeAt(x, y, hitRadius = 38) {
     const level = this.game.activeLevel;
     if (!level) return -1;
-    const hitRadius = 38;
     for (let i = 0; i < level.nodes.length; i++) {
       const node = level.nodes[i];
       if (node.rotatable === false) continue;
@@ -207,15 +208,20 @@ class InputManager {
   handlePointerDown(event) {
     const game = this.game;
     if (game.state !== GameState.PLAYING || !game.activeLevel) return;
+    if (this.isDraggingNode && this.activePointerId !== null && event.pointerId !== this.activePointerId) {
+      return;
+    }
     game.sound.unlock();
     const pos = this.getCanvasCoords(event);
-    const hitIdx = this.findNodeAt(pos.x, pos.y);
+    const hitRadius = event.pointerType === 'touch' ? 56 : 38;
+    const hitIdx = this.findNodeAt(pos.x, pos.y, hitRadius);
     if (hitIdx !== -1) {
       if (game.selectedNodeIndex !== hitIdx) {
         game.sound.playSelect();
       }
       game.selectedNodeIndex = hitIdx;
       this.isDraggingNode = true;
+      this.activePointerId = event.pointerId;
       const node = game.activeLevel.nodes[hitIdx];
       this.dragStartAngle = node.angle;
       this.dragMoved = false;
@@ -238,9 +244,11 @@ class InputManager {
     const game = this.game;
     if (game.state !== GameState.PLAYING || !game.activeLevel) return;
     const pos = this.getCanvasCoords(event);
-    game.hoveredNodeIndex = this.findNodeAt(pos.x, pos.y);
+    if (event.pointerType !== 'touch') {
+      game.hoveredNodeIndex = this.findNodeAt(pos.x, pos.y);
+    }
 
-    if (this.isDraggingNode) {
+    if (this.isDraggingNode && (this.activePointerId === null || event.pointerId === this.activePointerId)) {
       const node = game.activeLevel.nodes[game.selectedNodeIndex];
       if (node) {
         const dx = pos.x - node.x;
@@ -264,8 +272,12 @@ class InputManager {
   }
 
   handlePointerUp(event) {
-    if (this.isDraggingNode) {
+    if (event && event.pointerType === 'touch') {
+      this.game.hoveredNodeIndex = -1;
+    }
+    if (this.isDraggingNode && (!event || this.activePointerId === null || event.pointerId === this.activePointerId)) {
       this.isDraggingNode = false;
+      this.activePointerId = null;
       if (event && this.canvas.releasePointerCapture) {
         try {
           if (this.canvas.hasPointerCapture(event.pointerId)) {

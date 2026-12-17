@@ -44,6 +44,10 @@ class HydraSpectroscope {
     this.pauseRestartBtn = document.getElementById('btn-pause-restart');
     this.pauseMenuBtn = document.getElementById('btn-pause-menu');
 
+    this.touchCcwBtn = document.getElementById('btn-touch-ccw');
+    this.touchNextBtn = document.getElementById('btn-touch-next');
+    this.touchCwBtn = document.getElementById('btn-touch-cw');
+
     this.hudLevel = document.getElementById('hud-level');
     this.hudLevelName = document.getElementById('hud-level-name');
     this.hudTargets = document.getElementById('hud-targets');
@@ -246,6 +250,16 @@ class HydraSpectroscope {
       }
     });
 
+    if (this.touchCcwBtn) {
+      this.touchCcwBtn.addEventListener('click', () => this.stepSelectedNode(-Math.PI / 12));
+    }
+    if (this.touchCwBtn) {
+      this.touchCwBtn.addEventListener('click', () => this.stepSelectedNode(Math.PI / 12));
+    }
+    if (this.touchNextBtn) {
+      this.touchNextBtn.addEventListener('click', () => this.selectNextNode(1));
+    }
+
     this.input.attach();
   }
 
@@ -317,6 +331,31 @@ class HydraSpectroscope {
     }
     this.moves++;
     this.updateHud();
+  }
+
+  stepSelectedNode(deltaAngle) {
+    if (this.state !== GameState.PLAYING || !this.activeLevel || this.levelClearPending) {
+      return;
+    }
+    const node = this.activeLevel.nodes[this.selectedNodeIndex];
+    if (!node || node.rotatable === false) return;
+    this.pushUndoState(this.selectedNodeIndex, node.angle);
+    node.angle += deltaAngle;
+    this.sound.playRotate();
+    this.recordMove();
+  }
+
+  selectNextNode(dir = 1) {
+    if (this.state !== GameState.PLAYING || !this.activeLevel) return;
+    const count = this.activeLevel.nodes.length;
+    for (let step = 1; step <= count; step++) {
+      const candidate = (this.selectedNodeIndex + dir * step + count) % count;
+      if (this.activeLevel.nodes[candidate].rotatable !== false) {
+        this.selectedNodeIndex = candidate;
+        this.sound.playSelect();
+        break;
+      }
+    }
   }
 
   pushUndoState(nodeIndex, prevAngle) {
