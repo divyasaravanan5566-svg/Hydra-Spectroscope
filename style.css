@@ -453,6 +453,36 @@ body {
   color: var(--spec-emerald);
 }
 
+.complete-stars {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: -0.5rem;
+  margin-bottom: 1.1rem;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.complete-stars .star {
+  color: rgba(142, 163, 199, 0.28);
+}
+
+.complete-stars .star.is-earned {
+  color: var(--spec-amber);
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+}
+
+.level-stars {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: rgba(142, 163, 199, 0.35);
+}
+
+.level-stars .star.is-earned {
+  color: var(--spec-amber);
+}
+
 .complete-stats {
   display: flex;
   flex-wrap: wrap;

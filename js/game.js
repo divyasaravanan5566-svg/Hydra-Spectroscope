@@ -26,6 +26,7 @@ class HydraSpectroscope {
     this.completeEyebrow = document.getElementById('complete-eyebrow');
     this.completeTitle = document.getElementById('complete-title');
     this.completeSubtitle = document.getElementById('complete-subtitle');
+    this.completeStars = document.getElementById('complete-stars');
     this.completeTime = document.getElementById('complete-time');
     this.completeBest = document.getElementById('complete-best');
     this.completeMoves = document.getElementById('complete-moves');
@@ -54,6 +55,7 @@ class HydraSpectroscope {
     this.selectedLevelIndex = 0;
     this.completedLevels = new Set();
     this.bestTimes = {};
+    this.bestStars = {};
 
     this.elapsedTime = 0;
     this.levelTime = 0;
@@ -86,6 +88,7 @@ class HydraSpectroscope {
     const data = this.storage.load();
     this.completedLevels = new Set(data.completedLevels);
     this.bestTimes = { ...data.bestTimes };
+    this.bestStars = { ...data.bestStars };
 
     const nextUnfinished = LEVELS.findIndex((l) => !this.completedLevels.has(l.id));
     if (nextUnfinished !== -1) {
@@ -108,9 +111,25 @@ class HydraSpectroscope {
     this.storage.save({
       completedLevels: Array.from(this.completedLevels),
       bestTimes: this.bestTimes,
+      bestStars: this.bestStars,
       soundEnabled: this.sound.enabled,
       soundVolume: this.sound.volume,
     });
+  }
+
+  calculateStars(moves, parMoves) {
+    const par = Number.isFinite(parMoves) && parMoves > 0 ? parMoves : 1;
+    if (moves <= par) return 3;
+    if (moves <= par + 2) return 2;
+    return 1;
+  }
+
+  renderStarsHtml(stars) {
+    let html = '';
+    for (let i = 1; i <= 3; i++) {
+      html += `<span class="star${i <= stars ? ' is-earned' : ''}" aria-hidden="true">&#9733;</span>`;
+    }
+    return html;
   }
 
   initCanvas() {
@@ -127,6 +146,7 @@ class HydraSpectroscope {
       const isSelected = index === this.selectedLevelIndex;
       const isCompleted = this.completedLevels.has(level.id);
       const best = this.bestTimes[level.id];
+      const bestStar = this.bestStars[level.id] || 0;
       btn.className =
         'level-card' +
         (isSelected ? ' is-selected' : '') +
@@ -137,6 +157,7 @@ class HydraSpectroscope {
       btn.innerHTML = `
         <span class="level-num">LVL 0${level.id}</span>
         <span class="level-label">${level.name}</span>
+        ${bestStar > 0 ? `<span class="level-stars" aria-label="${bestStar} of 3 stars">${this.renderStarsHtml(bestStar)}</span>` : ''}
         ${typeof best === 'number' && Number.isFinite(best) ? `<span class="level-best">${best.toFixed(1)}s</span>` : ''}
       `;
       btn.addEventListener('click', () => {
@@ -417,6 +438,12 @@ class HydraSpectroscope {
     if (typeof prevBest !== 'number' || this.levelTime < prevBest) {
       this.bestTimes[this.activeLevel.id] = this.levelTime;
     }
+
+    const earnedStars = this.calculateStars(this.moves, this.activeLevel.parMoves);
+    const prevStars = this.bestStars[this.activeLevel.id] || 0;
+    if (earnedStars > prevStars) {
+      this.bestStars[this.activeLevel.id] = earnedStars;
+    }
     this.saveProgress();
     if (this.selectedLevelIndex === LEVELS.length - 1) {
       this.sound.playMissionComplete();
@@ -432,6 +459,10 @@ class HydraSpectroscope {
     this.completeSubtitle.textContent = isFinal
       ? 'Full spectral resonance achieved across all five containment chambers.'
       : `Chamber "${this.activeLevel.name}" stabilized. Proceed to the next optical array.`;
+    if (this.completeStars) {
+      this.completeStars.innerHTML = this.renderStarsHtml(earnedStars);
+      this.completeStars.setAttribute('aria-label', `${earnedStars} of 3 stars earned`);
+    }
     this.completeTime.textContent = `${this.levelTime.toFixed(1)}s`;
     if (this.completeBest) {
       this.completeBest.textContent = `${this.bestTimes[this.activeLevel.id].toFixed(1)}s`;

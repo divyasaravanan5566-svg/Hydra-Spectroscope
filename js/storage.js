@@ -14,6 +14,7 @@ class StorageManager {
     return {
       completedLevels: [],
       bestTimes: {},
+      bestStars: {},
       soundEnabled: true,
       soundVolume: 0.75,
     };
@@ -60,6 +61,21 @@ class StorageManager {
           time >= 0
         ) {
           clean.bestTimes[numericId] = time;
+        }
+      });
+    }
+
+    if (data.bestStars && typeof data.bestStars === 'object' && !Array.isArray(data.bestStars)) {
+      Object.entries(data.bestStars).forEach(([key, stars]) => {
+        const numericId = Number(key);
+        if (
+          this.validLevelIds.has(numericId) &&
+          typeof stars === 'number' &&
+          Number.isInteger(stars) &&
+          stars >= 1 &&
+          stars <= 3
+        ) {
+          clean.bestStars[numericId] = stars;
         }
       });
     }
