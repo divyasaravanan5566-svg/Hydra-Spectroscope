@@ -194,7 +194,7 @@ class InputManager {
         game.pushUndoState(game.selectedNodeIndex, node.angle);
         const step = event.shiftKey ? Math.PI / 36 : Math.PI / 12;
         node.angle += event.code === 'KeyE' ? step : -step;
-        game.sound.playRotate();
+        game.sound.playRotate(node.x);
         game.recordMove();
       }
     } else if (event.key >= '1' && event.key <= '9') {
@@ -259,7 +259,7 @@ class InputManager {
           const pointerAngle = Math.atan2(dy, dx);
           const nextAngle = pointerAngle + this.dragAngleOffset;
           if (Math.abs(nextAngle - node.angle) > 0.015) {
-            game.sound.playRotate();
+            game.sound.playRotate(node.x);
           }
           if (!this.dragMoved && Math.abs(nextAngle - this.dragStartAngle) > 0.002) {
             this.dragMoved = true;
@@ -310,7 +310,7 @@ class InputManager {
     }
     const step = event.shiftKey ? 0.015 : 0.06;
     node.angle += Math.sign(event.deltaY) * step;
-    game.sound.playRotate();
+    game.sound.playRotate(node.x);
     this._lastWheelMoveAt = now;
     this._lastWheelNodeIdx = targetIdx;
   }

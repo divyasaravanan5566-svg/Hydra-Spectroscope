@@ -5,7 +5,14 @@
  */
 const OpticsEngine = {
   traceBeams(level, beamReach, options = {}) {
-    const { emitSparks = false, onSpark = null, onSplitterActivate = null } = options;
+    const {
+      emitSparks = false,
+      onSpark = null,
+      onSplitterActivate = null,
+      onFilterActivate = null,
+      onRelayActivate = null,
+      onAmplifierActivate = null,
+    } = options;
 
     level.targets.forEach((t) => {
       t.isLit = false;
@@ -16,6 +23,7 @@ const OpticsEngine = {
     });
     if (Array.isArray(level.filters)) {
       level.filters.forEach((f) => {
+        f.wasEnergized = f.isEnergized;
         f.isEnergized = false;
       });
     }
@@ -116,6 +124,9 @@ const OpticsEngine = {
         }
       } else if (hit.type === 'filter') {
         if (beamReach >= endDist) {
+          if (!hit.filter.wasEnergized && onFilterActivate) {
+            onFilterActivate(hit.x, hit.filter.color);
+          }
           hit.filter.isEnergized = true;
         }
         const filterCfg = GAME_CONFIG.filters[hit.filter.color];
@@ -137,7 +148,7 @@ const OpticsEngine = {
       } else if (hit.type === 'splitter') {
         if (beamReach >= endDist) {
           if (!hit.node.wasEnergized && onSplitterActivate) {
-            onSplitterActivate();
+            onSplitterActivate(hit.node.x);
           }
           hit.node.isEnergized = true;
         }
@@ -201,8 +212,8 @@ const OpticsEngine = {
         });
       } else if (hit.type === 'relay') {
         if (beamReach >= endDist) {
-          if (!hit.node.wasEnergized && onSplitterActivate) {
-            onSplitterActivate();
+          if (!hit.node.wasEnergized && onRelayActivate) {
+            onRelayActivate(hit.node.x);
           }
           hit.node.isEnergized = true;
         }
@@ -260,8 +271,8 @@ const OpticsEngine = {
         });
       } else if (hit.type === 'amplifier') {
         if (beamReach >= endDist) {
-          if (!hit.node.wasEnergized && onSplitterActivate) {
-            onSplitterActivate();
+          if (!hit.node.wasEnergized && onAmplifierActivate) {
+            onAmplifierActivate(hit.node.x);
           }
           hit.node.isEnergized = true;
         }

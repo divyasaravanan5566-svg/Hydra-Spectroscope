@@ -436,7 +436,7 @@ class HydraSpectroscope {
     if (!node || node.rotatable === false) return;
     this.pushUndoState(this.selectedNodeIndex, node.angle);
     node.angle += deltaAngle;
-    this.sound.playRotate();
+    this.sound.playRotate(node.x);
     this.recordMove();
   }
 
@@ -654,7 +654,7 @@ class HydraSpectroscope {
     this.pauseScreen.classList.remove('is-active');
     this.pauseScreen.setAttribute('aria-hidden', 'true');
     this.sound.setAmbientMode('playing');
-    this.sound.playLaserActivate();
+    this.sound.playLaserActivate(this.activeLevel.emitter.x);
     this.updateHud();
     this.input.updateCursor();
   }
@@ -676,6 +676,7 @@ class HydraSpectroscope {
       this.bestStars[this.activeLevel.id] = earnedStars;
     }
     this.saveProgress();
+    this.sound.setAmbientMode('complete');
     if (this.selectedLevelIndex === LEVELS.length - 1) {
       this.sound.playMissionComplete();
     } else {
@@ -779,7 +780,7 @@ class HydraSpectroscope {
         const fine = this.input.isFineAim() ? GAME_CONFIG.optics.fineRotateMultiplier : 1;
         const speed = GAME_CONFIG.optics.rotateSpeedRad * fine;
         node.angle += rotDir * speed * dt;
-        this.sound.playRotate();
+        this.sound.playRotate(node.x);
       } else {
         this._isKeyRotating = false;
       }
@@ -805,7 +806,10 @@ class HydraSpectroscope {
     const { segments, maxDist } = OpticsEngine.traceBeams(this.activeLevel, this.beamReach, {
       emitSparks,
       onSpark: (x, y, color, count) => this.particles.spawn(x, y, color, count, 65, 0.28),
-      onSplitterActivate: () => this.sound.playSplitterActivate(),
+      onSplitterActivate: (x) => this.sound.playSplitterActivate(x),
+      onFilterActivate: (x, color) => this.sound.playFilterActivate(x, color),
+      onRelayActivate: (x) => this.sound.playRelayActivate(x),
+      onAmplifierActivate: (x) => this.sound.playAmplifierActivate(x),
     });
     this.beamSegments = segments;
 
@@ -827,13 +831,13 @@ class HydraSpectroscope {
       if (target.isLit) {
         target.charge = Math.min(1, target.charge + GAME_CONFIG.optics.targetChargeRate * dt);
         if (target.charge < 1) {
-          this.sound.playChargeTick(target.charge);
+          this.sound.playChargeTick(target.charge, target.x);
         }
       } else {
         target.charge = Math.max(0, target.charge - GAME_CONFIG.optics.targetDecayRate * dt);
       }
       if (!wasLocked && target.charge >= 1) {
-        this.sound.playTargetLock();
+        this.sound.playTargetLock(target.x);
         this.particles.spawn(target.x, target.y, GAME_CONFIG.colors.emerald, 24, 145, 0.58);
         this.particles.spawnRing(target.x, target.y, GAME_CONFIG.colors.emerald, 78, 0.48);
         this.particles.spawnRing(target.x, target.y, this.activeLevel.beamColor, 50, 0.36);
