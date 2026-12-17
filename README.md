@@ -6,12 +6,15 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 
 ## Features
 
-- **5 Hand-Crafted Chambers** with distinct visual environments and progressive optical puzzles:
+- **8 Hand-Crafted Chambers** with distinct visual environments and progressive optical puzzles:
   1. **Prism Calibration** — Single-mirror reflection basics (`Sector I • Cryo Optics`)
-  2. **Dual Refraction** — Beam splitting + secondary mirror routing (`Sector II • Prism Foundry`)
-  3. **Chromatic Cascade** — Three-mirror cascade with an oscillating containment shutter (`Sector III • Solar Conduit`)
-  4. **Hydra Convergence** — Dual-path splitter + twin outer mirrors + rhythmic shutter (`Sector IV • Bio-Optic Vault`)
-  5. **Core Singularity** — Mirror → splitter → mirror routing through synchronized opposing shutters (`Sector V • Singularity Core`)
+  2. **Dual Refraction** — Beam splitting + secondary mirror + chromatic filters (`Sector II • Prism Foundry`)
+  3. **Chromatic Cascade** — Three-mirror cascade + amplifier + oscillating shutter (`Sector III • Solar Conduit`)
+  4. **Hydra Convergence** — Dual-path splitter + twin outer mirrors + amplifier + rhythmic shutter (`Sector IV • Bio-Optic Vault`)
+  5. **Core Singularity** — Mirror → splitter → mirror + amplifier + relay + opposing shutters (`Sector V • Singularity Core`)
+  6. **Spectral Labyrinth** — Four-node branching mirror & splitter labyrinth (`Sector VI • Mirror Labyrinth`)
+  7. **Prism Nexus** — Twin-splitter Red, Green, and Blue chromatic routing into 3 locks (`Sector VII • Chromatic Nexus`)
+  8. **Hydra Final Convergence** — Full mastery chamber combining mirrors, splitters, amplifier, relay, RGB filters, opposing shutters, and 3 elemental locks (`Sector VIII • Omega Convergence`)
 - **2D Raycasted Optics Engine:** Fixed-timestep (`60Hz`) simulation with High-DPI (`devicePixelRatio` up to `2x`) crisp Canvas rendering, exact ray-segment, ray-circle, and ray-AABB collision, smooth wavefront propagation, energy attenuation, chromatic Red/Green/Blue spectral filters, optical relay/amplifier nodes, and directional chevrons.
 - **Responsive Controls:** Mouse drag (with pointer capture), scroll wheel, and full keyboard support.
 - **Procedural Web Audio:** Stereo-spatialized Web Audio synthesizer (`SoundEngine`) with dynamics limiting, ambient laboratory crossfades (`menu`, `playing`, `paused`, `complete`), filter/relay/amplifier/lock SFX, mute toggle (`M` / **SFX**), and master volume slider (`VOL`).

@@ -18,7 +18,7 @@ const GAME_CONFIG = Object.freeze({
     maxParticles: 140,
     storageKey: 'hydra_spectroscope_save_v1',
   },
-  totalLevels: 5,
+  totalLevels: 8,
   loadingDurationMs: 1400,
   optics: {
     maxBounces: 12,
@@ -82,7 +82,7 @@ const GAME_CONFIG = Object.freeze({
 });
 
 /**
- * Five playable level blueprints.
+ * Eight playable level blueprints.
  */
 const LEVELS = [
   {
@@ -371,6 +371,237 @@ const LEVELS = [
       labels: [
         { text: 'SHUTTER A', x: 692, y: 118, color: 'rgba(244, 63, 142, 0.85)' },
         { text: 'SHUTTER B', x: 832, y: 682, color: 'rgba(244, 63, 142, 0.85)' },
+      ],
+    },
+  },
+  {
+    id: 6,
+    name: 'Spectral Labyrinth',
+    sector: 'SECTOR VI • MIRROR LABYRINTH',
+    subtitle: 'Navigate the amber beam through a branching four-node mirror labyrinth.',
+    hint: 'Bounce down from Mirror #1 (135°) into Splitter #2 (330°). Route the upper branch through Mirror #4 (60°) to Lock A, and the lower branch through Mirror #3 (45°) to Lock B.',
+    difficulty: 'Hard',
+    parMoves: 5,
+    beamColor: GAME_CONFIG.colors.amber,
+    environment: {
+      bgInner: '#24140a',
+      bgOuter: '#060403',
+      gridColor: 'rgba(251, 191, 36, 0.08)',
+      accentColor: 'rgba(251, 191, 36, 0.14)',
+      motif: 'cascade-chevrons',
+    },
+    emitter: { x: 130, y: 170, angle: 0 },
+    targets: [
+      { x: 1060, y: 230, radius: 24 },
+      { x: 790, y: 350, radius: 24 },
+    ],
+    nodes: [
+      { type: 'mirror', x: 330, y: 170, angle: Math.PI / 2 },
+      { type: 'splitter', x: 330, y: 550, angle: Math.PI / 2 },
+      { type: 'mirror', x: 790, y: 550, angle: 0 },
+      { type: 'mirror', x: 515, y: 230, angle: 0 },
+    ],
+    walls: [
+      { x: 480, y: 110, w: 24, h: 70 },
+      { x: 630, y: 310, w: 26, h: 180 },
+      { x: 910, y: 320, w: 26, h: 260 },
+    ],
+    callouts: {
+      guideColor: 'rgba(251, 191, 36, 0.16)',
+      guidePaths: [
+        [
+          { x: 130, y: 170 },
+          { x: 330, y: 170 },
+          { x: 330, y: 550 },
+          { x: 515, y: 230 },
+          { x: 1060, y: 230 },
+        ],
+        [
+          { x: 330, y: 550 },
+          { x: 790, y: 550 },
+          { x: 790, y: 350 },
+        ],
+      ],
+      nodeColor: 'rgba(251, 191, 36, 0.9)',
+      nodeLabels: [
+        { text: 'MIRROR #1 (135°)', dy: -46 },
+        { text: 'SPLITTER #2 (330°)', dy: 54 },
+        { text: 'MIRROR #3 (45°)', dy: 54 },
+        { text: 'MIRROR #4 (60°)', dy: -46 },
+      ],
+      targetLabels: [
+        { text: 'LOCK A', dy: -36 },
+        { text: 'LOCK B', dy: -36 },
+      ],
+    },
+  },
+  {
+    id: 7,
+    name: 'Prism Nexus',
+    sector: 'SECTOR VII • CHROMATIC NEXUS',
+    subtitle: 'Split light into Red, Green, and Blue chromatic branches across twin prisms.',
+    hint: 'Level both Splitter #1 and Splitter #3 to 0°, then align Mirror #2 (75°) and Mirror #4 (285°) so each RGB filter feeds its matching lock.',
+    difficulty: 'Hard',
+    parMoves: 5,
+    beamColor: GAME_CONFIG.colors.magenta,
+    environment: {
+      bgInner: '#1f0b29',
+      bgOuter: '#05030b',
+      gridColor: 'rgba(244, 63, 142, 0.08)',
+      accentColor: 'rgba(244, 63, 142, 0.14)',
+      motif: 'dual-prism-field',
+    },
+    emitter: { x: 120, y: 320, angle: 0 },
+    targets: [
+      { x: 1060, y: 170, radius: 24 },
+      { x: 820, y: 320, radius: 24 },
+      { x: 1080, y: 620, radius: 24 },
+    ],
+    nodes: [
+      { type: 'splitter', x: 300, y: 320, angle: Math.PI / 4 },
+      { type: 'mirror', x: 560, y: 170, angle: Math.PI / 4 },
+      { type: 'splitter', x: 560, y: 470, angle: Math.PI / 4 },
+      { type: 'mirror', x: 820, y: 620, angle: 0 },
+    ],
+    walls: [
+      { x: 720, y: 230, w: 24, h: 60 },
+      { x: 540, y: 280, w: 24, h: 90 },
+    ],
+    filters: [
+      { x: 420, y: 210, w: 18, h: 70, color: 'red' },
+      { x: 680, y: 360, w: 18, h: 70, color: 'green' },
+      { x: 680, y: 510, w: 18, h: 70, color: 'blue' },
+    ],
+    callouts: {
+      guideColor: 'rgba(244, 63, 142, 0.16)',
+      guidePaths: [
+        [
+          { x: 120, y: 320 },
+          { x: 300, y: 320 },
+          { x: 560, y: 170 },
+          { x: 1060, y: 170 },
+        ],
+        [
+          { x: 300, y: 320 },
+          { x: 560, y: 470 },
+          { x: 820, y: 320 },
+        ],
+        [
+          { x: 560, y: 470 },
+          { x: 820, y: 620 },
+          { x: 1080, y: 620 },
+        ],
+      ],
+      nodeColor: 'rgba(244, 63, 142, 0.9)',
+      nodeLabels: [
+        { text: 'SPLITTER #1 (0°)', dy: 54 },
+        { text: 'MIRROR #2 (75°)', dy: -46 },
+        { text: 'SPLITTER #3 (0°)', dy: 54 },
+        { text: 'MIRROR #4 (285°)', dy: 48 },
+      ],
+      targetLabels: [
+        { text: 'RED LOCK', dy: -36 },
+        { text: 'GRN LOCK', dy: -36 },
+        { text: 'BLU LOCK', dy: -36 },
+      ],
+    },
+  },
+  {
+    id: 8,
+    name: 'Hydra Final Convergence',
+    sector: 'SECTOR VIII • OMEGA CONVERGENCE',
+    subtitle: 'Master all optical systems across three elemental locks and synchronized opposing shutters.',
+    hint: 'Aim Mirror #1 (45°), Splitter #2 (30°), Mirror #4 (120°), Splitter #5 (0°), and Relay #6 (0°) to energize all three RGB locks during shutter overlap.',
+    difficulty: 'Master',
+    parMoves: 6,
+    beamColor: GAME_CONFIG.colors.cyan,
+    environment: {
+      bgInner: '#1a0b2e',
+      bgOuter: '#02030a',
+      gridColor: 'rgba(139, 92, 246, 0.1)',
+      accentColor: 'rgba(34, 211, 238, 0.16)',
+      motif: 'singularity-vortex',
+    },
+    emitter: { x: 110, y: 360, angle: 0 },
+    targets: [
+      { x: 1100, y: 170, radius: 24 },
+      { x: 1062, y: 400, radius: 24 },
+      { x: 1140, y: 615, radius: 24 },
+    ],
+    nodes: [
+      { type: 'mirror', x: 260, y: 360, angle: 0 },
+      { type: 'splitter', x: 260, y: 170, angle: Math.PI / 2 },
+      { type: 'amplifier', x: 460, y: 170, angle: 0, rotatable: false },
+      { type: 'mirror', x: 474, y: 540, angle: Math.PI / 2 },
+      { type: 'splitter', x: 820, y: 540, angle: Math.PI / 4 },
+      { type: 'relay', x: 950, y: 615, angle: -Math.PI / 12 },
+    ],
+    walls: [
+      { x: 460, y: 290, w: 24, h: 150 },
+      {
+        x: 640,
+        y: 170,
+        w: 24,
+        h: 95,
+        moveAxis: 'y',
+        moveRange: 125,
+        moveSpeed: 1.7,
+        movePhase: 0,
+      },
+      {
+        x: 640,
+        y: 540,
+        w: 24,
+        h: 95,
+        moveAxis: 'y',
+        moveRange: 125,
+        moveSpeed: 1.7,
+        movePhase: Math.PI,
+      },
+    ],
+    filters: [
+      { x: 820, y: 130, w: 18, h: 80, color: 'red' },
+      { x: 920, y: 440, w: 18, h: 70, color: 'green' },
+      { x: 1010, y: 580, w: 18, h: 70, color: 'blue' },
+    ],
+    callouts: {
+      guideColor: 'rgba(34, 211, 238, 0.16)',
+      guidePaths: [
+        [
+          { x: 110, y: 360 },
+          { x: 260, y: 360 },
+          { x: 260, y: 170 },
+          { x: 1100, y: 170 },
+        ],
+        [
+          { x: 260, y: 170 },
+          { x: 474, y: 540 },
+          { x: 820, y: 540 },
+          { x: 1062, y: 400 },
+        ],
+        [
+          { x: 820, y: 540 },
+          { x: 950, y: 615 },
+          { x: 1140, y: 615 },
+        ],
+      ],
+      nodeColor: 'rgba(34, 211, 238, 0.9)',
+      nodeLabels: [
+        { text: 'MIRROR #1 (45°)', dy: 54 },
+        { text: 'SPLITTER #2 (30°)', dy: -54 },
+        { text: 'AMP', dy: -36 },
+        { text: 'MIRROR #4 (120°)', dy: 54 },
+        { text: 'SPLITTER #5 (0°)', dy: 54 },
+        { text: 'RELAY #6 (0°)', dy: 48 },
+      ],
+      targetLabels: [
+        { text: 'RED LOCK', dy: -36 },
+        { text: 'GRN LOCK', dy: -36 },
+        { text: 'BLU LOCK', dy: -36 },
+      ],
+      labels: [
+        { text: 'SHUTTER A', x: 652, y: 118, color: 'rgba(244, 63, 142, 0.85)' },
+        { text: 'SHUTTER B', x: 652, y: 682, color: 'rgba(244, 63, 142, 0.85)' },
       ],
     },
   },

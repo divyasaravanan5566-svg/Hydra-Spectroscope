@@ -809,7 +809,7 @@ class HydraSpectroscope {
       ? 'MISSION COMPLETE'
       : `LEVEL 0${this.activeLevel.id} CLEAR`;
     this.completeSubtitle.textContent = isFinal
-      ? 'Full spectral resonance achieved across all five containment chambers.'
+      ? 'Full spectral resonance achieved across all eight containment chambers.'
       : `Chamber "${this.activeLevel.name}" stabilized. Proceed to the next optical array.`;
     if (this.completeStars) {
       this.completeStars.innerHTML = this.renderStarsHtml(earnedStars);
