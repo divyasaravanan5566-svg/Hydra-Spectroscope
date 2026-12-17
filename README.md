@@ -60,16 +60,37 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 
 ## Running Locally
 
-Open `index.html` directly in any modern web browser, or serve the folder with any static HTTP server.
+Open `index.html` directly in any modern web browser via `file://`, or serve the folder with any static HTTP server. No build step, bundler, or external runtime dependencies are required.
+
+## Custom Chamber Sandbox
+
+1. Click **SANDBOX EDITOR** on the main menu.
+2. Choose a placement tool (`SOURCE`, `MIRROR`, `SPLITTER`, `RED`, `GREEN`, `BLUE`, `RELAY`, `AMP`, `TARGET`, `WALL`) and click on the canvas to place elements, or use **SELECT** to drag, rotate (`Q`/`E`, `R`, mouse wheel, or **ROTATE +15°**), and delete (`Del` / **DELETE**).
+3. Use **SAVE** / **LOAD** to persist your custom chamber in an isolated `localStorage` key (`hydra_spectroscope_save_v1_custom`) without affecting campaign progress.
+4. Click **PLAYTEST** to test your chamber (requires at least one `TARGET`), and **EXIT** to return to the main menu.
 
 ## Automated Test Suite
 
 1. **Open the Test Dashboard:** From the main menu, click **TEST SUITE** (press `Esc` or **CLOSE** to return).
-2. **Run Tests:** Click **RUN ALL TESTS** to execute all checks across **Optics**, **Campaign**, **Solvability**, **Storage**, and **Sandbox** categories, or click **RERUN FAILED** to re-execute any failed or inconclusive tests.
+2. **Run Tests:** Click **RUN ALL TESTS** to execute all 43 checks across **Optics**, **Campaign**, **Solvability**, **Storage**, and **Sandbox** categories, or click **RERUN FAILED** to re-execute any failed or inconclusive tests.
 3. **Understanding Results:**
    - **PASS** — Assertion or reachability check succeeded.
    - **FAIL** — Assertion failed or schema/collision check detected a defect.
    - **INCONCLUSIVE** — Verification could not complete within the configured search budget or environment capability (for example, `localStorage` disabled).
-4. **Current Limitations:**
+4. **Known Limitations:**
    - Solvability verification uses a bounded `2500`-trace priority-guided search in `15°` increments across sampled moving-shutter phases; chambers exceeding that budget are reported as `INCONCLUSIVE` rather than falsely marked solved.
    - Storage persistence tests use isolated temporary `localStorage` keys and require browser `localStorage` access.
+
+## Browser Compatibility
+
+- Designed for modern desktop and mobile browsers (Chrome, Edge, Firefox, Safari) with HTML5 Canvas, Pointer Events, Web Audio API, and `localStorage`.
+- Gracefully degrades when Web Audio or `localStorage` is restricted or unavailable.
+
+## Release Checklist
+
+- [x] All 10 modular scripts load cleanly in dependency order via `<script defer>` (`file://` compatible)
+- [x] Zero duplicate HTML element IDs and zero unresolved DOM queries in `js/game.js`
+- [x] All 8 campaign chambers preserved with move telemetry, par targets, 3-star ratings, hints, and undo
+- [x] Accessibility modes (Reduced-Motion + High-Contrast Spectral Mode) and touch controls integrated
+- [x] Custom Chamber Sandbox and 43-test Automated Test Suite isolated from campaign save data
+- [ ] Manual browser verification across desktop & mobile viewports (run `TEST SUITE -> RUN ALL TESTS` in target browser)

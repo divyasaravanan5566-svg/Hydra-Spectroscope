@@ -771,6 +771,19 @@ body {
   .overlay {
     padding: 0.85rem;
   }
+
+  .ts-item {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .ts-time {
+    display: none;
+  }
+
+  .sandbox-status {
+    width: 100%;
+    margin-right: 0;
+  }
 }
 
 @media (max-height: 540px) and (orientation: landscape) {
@@ -996,6 +1009,16 @@ body.high-contrast .hud-btn.is-active {
 .sandbox-btn:hover {
   border-color: var(--spec-cyan);
   background: rgba(34, 211, 238, 0.14);
+}
+
+.sandbox-btn:focus-visible {
+  outline: 2px solid var(--spec-cyan);
+  outline-offset: 2px;
+}
+
+.sandbox-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .sandbox-btn.is-active {
