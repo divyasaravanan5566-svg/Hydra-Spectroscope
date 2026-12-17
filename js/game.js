@@ -571,6 +571,7 @@ class HydraSpectroscope {
       subtitle: blueprint.subtitle,
       beamColor: blueprint.beamColor,
       environment: { ...blueprint.environment },
+      callouts: blueprint.callouts || null,
       emitter: { ...blueprint.emitter },
       nodes: blueprint.nodes.map((n) => ({ ...n, isEnergized: false })),
       targets: blueprint.targets.map((t) => ({ ...t, charge: 0, isLit: false })),

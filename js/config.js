@@ -67,6 +67,12 @@ const LEVELS = [
     targets: [{ x: 640, y: 130, radius: 24 }],
     nodes: [{ type: 'mirror', x: 640, y: 360, angle: -Math.PI / 12 }],
     walls: [{ x: 840, y: 240, w: 28, h: 240 }],
+    callouts: {
+      nodeColor: 'rgba(34, 211, 238, 0.85)',
+      emitterLabel: { text: 'LIGHT SOURCE', dy: 42 },
+      nodeLabels: [{ text: 'DRAG OR A/D / E TO ROTATE (AIM 45°)', dy: 56 }],
+      targetLabels: [{ text: 'ELEMENTAL LOCK (CHARGE 100%)', dy: -38 }],
+    },
   },
   {
     id: 2,
@@ -94,6 +100,17 @@ const LEVELS = [
       { x: 640, y: 280, w: 28, h: 160 },
       { x: 860, y: 390, w: 28, h: 90 },
     ],
+    callouts: {
+      nodeColor: 'rgba(244, 63, 142, 0.9)',
+      nodeLabels: [
+        { text: 'SPLITTER #1 (AIM 0°)', dy: 54 },
+        { text: 'MIRROR #2 (TAB / 2 TO SELECT)', dy: 54 },
+      ],
+      targetLabels: [
+        { text: 'LOCK A', dy: -36 },
+        { text: 'LOCK B', dy: -36 },
+      ],
+    },
   },
   {
     id: 3,
@@ -128,6 +145,26 @@ const LEVELS = [
         movePhase: 0,
       },
     ],
+    callouts: {
+      guideColor: 'rgba(251, 191, 36, 0.16)',
+      guidePaths: [
+        [
+          { x: 150, y: 560 },
+          { x: 440, y: 560 },
+          { x: 440, y: 160 },
+          { x: 980, y: 160 },
+          { x: 980, y: 540 },
+        ],
+      ],
+      nodeColor: 'rgba(251, 191, 36, 0.9)',
+      nodeLabels: [
+        { text: 'MIRROR #1 (UP 45°)', dy: 54 },
+        { text: 'MIRROR #2 (RIGHT 45°)', dy: -54 },
+        { text: 'MIRROR #3 (DOWN 135°)', dy: -54 },
+      ],
+      targetLabels: [{ text: 'ELEMENTAL LOCK', dy: 48 }],
+      labels: [{ text: 'SHUTTER', x: 752, y: 118, color: 'rgba(244, 63, 142, 0.85)' }],
+    },
   },
   {
     id: 4,
@@ -165,6 +202,33 @@ const LEVELS = [
         movePhase: 0,
       },
     ],
+    callouts: {
+      guideColor: 'rgba(52, 211, 153, 0.16)',
+      guidePaths: [
+        [
+          { x: 150, y: 360 },
+          { x: 380, y: 360 },
+          { x: 660, y: 198 },
+          { x: 1060, y: 210 },
+        ],
+        [
+          { x: 380, y: 360 },
+          { x: 660, y: 522 },
+          { x: 1060, y: 510 },
+        ],
+      ],
+      nodeColor: 'rgba(52, 211, 153, 0.9)',
+      nodeLabels: [
+        { text: 'SPLITTER #1 (0°)', dy: 54 },
+        { text: 'MIRROR #2 (75°)', dy: -54 },
+        { text: 'MIRROR #3 (285°)', dy: 54 },
+      ],
+      targetLabels: [
+        { text: 'LOCK A', dy: -36 },
+        { text: 'LOCK B', dy: 46 },
+      ],
+      labels: [{ text: 'SHUTTER', x: 872, y: 118, color: 'rgba(244, 63, 142, 0.85)' }],
+    },
   },
   {
     id: 5,
@@ -213,6 +277,36 @@ const LEVELS = [
         movePhase: Math.PI,
       },
     ],
+    callouts: {
+      guideColor: 'rgba(34, 211, 238, 0.16)',
+      guidePaths: [
+        [
+          { x: 130, y: 360 },
+          { x: 310, y: 360 },
+          { x: 310, y: 170 },
+          { x: 1100, y: 170 },
+        ],
+        [
+          { x: 310, y: 170 },
+          { x: 524, y: 540 },
+          { x: 1100, y: 540 },
+        ],
+      ],
+      nodeColor: 'rgba(34, 211, 238, 0.9)',
+      nodeLabels: [
+        { text: 'MIRROR #1 (45°)', dy: 54 },
+        { text: 'SPLITTER #2 (30°)', dy: -54 },
+        { text: 'MIRROR #3 (120°)', dy: 54 },
+      ],
+      targetLabels: [
+        { text: 'LOCK A', dy: -36 },
+        { text: 'LOCK B', dy: -36 },
+      ],
+      labels: [
+        { text: 'SHUTTER A', x: 692, y: 118, color: 'rgba(244, 63, 142, 0.85)' },
+        { text: 'SHUTTER B', x: 832, y: 682, color: 'rgba(244, 63, 142, 0.85)' },
+      ],
+    },
   },
 ];
 
