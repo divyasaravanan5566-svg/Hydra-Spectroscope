@@ -112,9 +112,14 @@ body {
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.hud-btn:hover {
+.hud-btn:hover:not(:disabled) {
   border-color: var(--spec-cyan);
   background: rgba(34, 211, 238, 0.14);
+}
+
+.hud-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
 
 .hud-btn:active,

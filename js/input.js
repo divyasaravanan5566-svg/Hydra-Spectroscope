@@ -160,6 +160,12 @@ class InputManager {
       return;
     }
 
+    if ((event.ctrlKey || event.metaKey) && (event.key === 'z' || event.key === 'Z')) {
+      event.preventDefault();
+      if (!event.repeat) game.undoLastMove();
+      return;
+    }
+
     if (event.key === 'r' || event.key === 'R') {
       if (!event.repeat) game.startLevel(game.selectedLevelIndex);
     } else if (event.key === 'h' || event.key === 'H') {
@@ -175,6 +181,7 @@ class InputManager {
     } else if (event.code === 'KeyQ' || event.code === 'KeyE') {
       const node = game.activeLevel.nodes[game.selectedNodeIndex];
       if (node) {
+        game.pushUndoState(game.selectedNodeIndex, node.angle);
         const step = event.shiftKey ? Math.PI / 36 : Math.PI / 12;
         node.angle += event.code === 'KeyE' ? step : -step;
         game.sound.playRotate();
@@ -237,11 +244,12 @@ class InputManager {
           if (Math.abs(nextAngle - node.angle) > 0.015) {
             game.sound.playRotate();
           }
-          node.angle = nextAngle;
           if (!this.dragMoved && Math.abs(nextAngle - this.dragStartAngle) > 0.002) {
             this.dragMoved = true;
+            game.pushUndoState(game.selectedNodeIndex, this.dragStartAngle);
             game.recordMove();
           }
+          node.angle = nextAngle;
         }
       }
     }
@@ -274,13 +282,14 @@ class InputManager {
       game.hoveredNodeIndex !== -1 ? game.hoveredNodeIndex : game.selectedNodeIndex;
     const node = game.activeLevel.nodes[targetIdx];
     if (!node) return;
+    const now = performance.now();
+    if (now - this._lastWheelMoveAt > 300 || this._lastWheelNodeIdx !== targetIdx) {
+      game.pushUndoState(targetIdx, node.angle);
+      game.recordMove();
+    }
     const step = event.shiftKey ? 0.015 : 0.06;
     node.angle += Math.sign(event.deltaY) * step;
     game.sound.playRotate();
-    const now = performance.now();
-    if (now - this._lastWheelMoveAt > 300 || this._lastWheelNodeIdx !== targetIdx) {
-      game.recordMove();
-    }
     this._lastWheelMoveAt = now;
     this._lastWheelNodeIdx = targetIdx;
   }

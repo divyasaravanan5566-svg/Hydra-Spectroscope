@@ -19,6 +19,7 @@ class HydraSpectroscope {
     this.soundBtn = document.getElementById('btn-sound');
     this.volumeSlider = document.getElementById('volume-slider');
     this.hintBtn = document.getElementById('btn-hint');
+    this.undoBtn = document.getElementById('btn-undo');
     this.hintPanel = document.getElementById('hint-panel');
     this.hintCloseBtn = document.getElementById('btn-hint-close');
     this.hintTextEl = document.getElementById('hint-text');
@@ -77,6 +78,7 @@ class HydraSpectroscope {
     this.levelClearPending = false;
     this.levelClearTimer = 0;
     this.moves = 0;
+    this.undoStack = [];
     this.hintVisible = false;
     this._isKeyRotating = false;
     this._lastHudKey = '';
@@ -192,6 +194,9 @@ class HydraSpectroscope {
     if (this.hintBtn) {
       this.hintBtn.addEventListener('click', () => this.toggleHint());
     }
+    if (this.undoBtn) {
+      this.undoBtn.addEventListener('click', () => this.undoLastMove());
+    }
     if (this.hintCloseBtn) {
       this.hintCloseBtn.addEventListener('click', () => {
         this.sound.playMenuClick();
@@ -289,6 +294,7 @@ class HydraSpectroscope {
     this.pauseScreen.setAttribute('aria-hidden', 'false');
     this.sound.setAmbientMode('paused');
     this.sound.playPause();
+    this.updateUndoButton();
     this.input.updateCursor();
   }
 
@@ -301,6 +307,7 @@ class HydraSpectroscope {
     this.pauseScreen.setAttribute('aria-hidden', 'true');
     this.sound.setAmbientMode('playing');
     this.sound.playResume();
+    this.updateUndoButton();
     this.input.updateCursor();
   }
 
@@ -310,6 +317,48 @@ class HydraSpectroscope {
     }
     this.moves++;
     this.updateHud();
+  }
+
+  pushUndoState(nodeIndex, prevAngle) {
+    if (this.state !== GameState.PLAYING || !this.activeLevel || this.levelClearPending) {
+      return;
+    }
+    if (this.undoStack.length >= 100) {
+      this.undoStack.shift();
+    }
+    this.undoStack.push({ nodeIndex, prevAngle });
+    this.updateUndoButton();
+  }
+
+  undoLastMove() {
+    if (
+      this.state !== GameState.PLAYING ||
+      !this.activeLevel ||
+      this.levelClearPending ||
+      this.undoStack.length === 0
+    ) {
+      return;
+    }
+    const entry = this.undoStack.pop();
+    const node = this.activeLevel.nodes[entry.nodeIndex];
+    if (node) {
+      node.angle = entry.prevAngle;
+      this.selectedNodeIndex = entry.nodeIndex;
+      this._isKeyRotating = false;
+      this.input.isDraggingNode = false;
+      this.sound.playSelect();
+      this.updateUndoButton();
+    }
+  }
+
+  updateUndoButton() {
+    if (!this.undoBtn) return;
+    const canUndo =
+      this.state === GameState.PLAYING &&
+      Boolean(this.activeLevel) &&
+      !this.levelClearPending &&
+      this.undoStack.length > 0;
+    this.undoBtn.disabled = !canUndo;
   }
 
   selectLevel(index) {
@@ -398,7 +447,9 @@ class HydraSpectroscope {
     this.particles.clear();
     this.levelClearPending = false;
     this.levelClearTimer = 0;
+    this.undoStack = [];
     this.pauseBtn.textContent = 'PAUSE';
+    this.updateUndoButton();
     this.setHintVisible(false);
     this.loadingScreen.classList.remove('is-active');
     this.loadingScreen.setAttribute('aria-hidden', 'true');
@@ -449,12 +500,14 @@ class HydraSpectroscope {
     this.levelClearPending = false;
     this.levelClearTimer = 0;
     this.moves = 0;
+    this.undoStack = [];
     this.hintVisible = false;
     this._isKeyRotating = false;
     this.input.reset();
     this.particles.clear();
     this.state = GameState.PLAYING;
     this.pauseBtn.textContent = 'PAUSE';
+    this.updateUndoButton();
     this.setHintVisible(false);
 
     this.titleScreen.classList.remove('is-active');
@@ -580,6 +633,7 @@ class HydraSpectroscope {
       if (rotDir !== 0) {
         if (!this._isKeyRotating) {
           this._isKeyRotating = true;
+          this.pushUndoState(this.selectedNodeIndex, node.angle);
           this.recordMove();
         }
         const fine = this.input.isFineAim() ? GAME_CONFIG.optics.fineRotateMultiplier : 1;
