@@ -28,6 +28,7 @@ class HydraSpectroscope {
     this.completeSubtitle = document.getElementById('complete-subtitle');
     this.completeTime = document.getElementById('complete-time');
     this.completeBest = document.getElementById('complete-best');
+    this.completeMoves = document.getElementById('complete-moves');
     this.completeChamber = document.getElementById('complete-chamber');
     this.replayBtn = document.getElementById('btn-replay');
     this.nextLevelBtn = document.getElementById('btn-next-level');
@@ -40,6 +41,7 @@ class HydraSpectroscope {
     this.hudLevel = document.getElementById('hud-level');
     this.hudLevelName = document.getElementById('hud-level-name');
     this.hudTargets = document.getElementById('hud-targets');
+    this.hudMoves = document.getElementById('hud-moves');
     this.levelPreviewDesc = document.getElementById('level-preview-desc');
 
     this.sound = new SoundEngine();
@@ -68,6 +70,8 @@ class HydraSpectroscope {
     this.transitionAlpha = 0;
     this.levelClearPending = false;
     this.levelClearTimer = 0;
+    this.moves = 0;
+    this._isKeyRotating = false;
     this._lastHudKey = '';
 
     this.loadProgress();
@@ -243,6 +247,14 @@ class HydraSpectroscope {
     this.input.updateCursor();
   }
 
+  recordMove() {
+    if (this.state !== GameState.PLAYING || !this.activeLevel || this.levelClearPending) {
+      return;
+    }
+    this.moves++;
+    this.updateHud();
+  }
+
   selectLevel(index) {
     this.selectedLevelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
     const cards = this.levelSelectEl.querySelectorAll('.level-card');
@@ -271,7 +283,10 @@ class HydraSpectroscope {
       }
     }
 
-    const hudKey = `${level.id}|${litCount}/${totalTargets}|${inChamber ? 1 : 0}`;
+    const parMoves = (inChamber ? this.activeLevel.parMoves : level.parMoves) || 1;
+    const moves = inChamber ? this.moves : 0;
+
+    const hudKey = `${level.id}|${litCount}/${totalTargets}|${moves}/${parMoves}|${inChamber ? 1 : 0}`;
     if (this._lastHudKey === hudKey) {
       return;
     }
@@ -283,6 +298,9 @@ class HydraSpectroscope {
       this.levelPreviewDesc.textContent = `${level.sector} — ${level.subtitle}`;
     }
     this.hudTargets.innerHTML = `TARGETS <strong>${litCount} / ${totalTargets}</strong>`;
+    if (this.hudMoves) {
+      this.hudMoves.innerHTML = `MOVES <strong>${moves} / ${parMoves}</strong>`;
+    }
   }
 
   startLoadingSequence() {
@@ -346,6 +364,7 @@ class HydraSpectroscope {
       name: blueprint.name,
       sector: blueprint.sector,
       subtitle: blueprint.subtitle,
+      parMoves: blueprint.parMoves || 1,
       beamColor: blueprint.beamColor,
       environment: { ...blueprint.environment },
       callouts: blueprint.callouts || null,
@@ -370,6 +389,9 @@ class HydraSpectroscope {
     this.transitionAlpha = 0.65;
     this.levelClearPending = false;
     this.levelClearTimer = 0;
+    this.moves = 0;
+    this._isKeyRotating = false;
+    this.input.reset();
     this.particles.clear();
     this.state = GameState.PLAYING;
     this.pauseBtn.textContent = 'PAUSE';
@@ -413,6 +435,9 @@ class HydraSpectroscope {
     this.completeTime.textContent = `${this.levelTime.toFixed(1)}s`;
     if (this.completeBest) {
       this.completeBest.textContent = `${this.bestTimes[this.activeLevel.id].toFixed(1)}s`;
+    }
+    if (this.completeMoves) {
+      this.completeMoves.textContent = `${this.moves} / ${this.activeLevel.parMoves}`;
     }
     this.completeChamber.textContent = `${this.activeLevel.id} / ${GAME_CONFIG.totalLevels}`;
     this.nextLevelBtn.textContent = isFinal ? 'RETURN TO MENU' : 'NEXT CHAMBER';
@@ -481,11 +506,19 @@ class HydraSpectroscope {
     if (node) {
       const rotDir = this.input.getRotationDirection();
       if (rotDir !== 0) {
+        if (!this._isKeyRotating) {
+          this._isKeyRotating = true;
+          this.recordMove();
+        }
         const fine = this.input.isFineAim() ? GAME_CONFIG.optics.fineRotateMultiplier : 1;
         const speed = GAME_CONFIG.optics.rotateSpeedRad * fine;
         node.angle += rotDir * speed * dt;
         this.sound.playRotate();
+      } else {
+        this._isKeyRotating = false;
       }
+    } else {
+      this._isKeyRotating = false;
     }
 
     this.activeLevel.walls.forEach((wall) => {

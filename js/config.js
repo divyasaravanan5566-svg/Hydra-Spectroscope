@@ -55,6 +55,7 @@ const LEVELS = [
     name: 'Prism Calibration',
     sector: 'SECTOR I • CRYO OPTICS',
     subtitle: 'Rotate the deflector mirror to bounce the cyan beam into the upper elemental lock.',
+    parMoves: 2,
     beamColor: GAME_CONFIG.colors.cyan,
     environment: {
       bgInner: '#09182c',
@@ -79,6 +80,7 @@ const LEVELS = [
     name: 'Dual Refraction',
     sector: 'SECTOR II • PRISM FOUNDRY',
     subtitle: 'Split the magenta beam and redirect the lower branch with the mirror to lock both cells.',
+    parMoves: 3,
     beamColor: GAME_CONFIG.colors.magenta,
     environment: {
       bgInner: '#210a22',
@@ -117,6 +119,7 @@ const LEVELS = [
     name: 'Chromatic Cascade',
     sector: 'SECTOR III • SOLAR CONDUIT',
     subtitle: 'Route amber light through three mirrors and time the oscillating containment shutter.',
+    parMoves: 4,
     beamColor: GAME_CONFIG.colors.amber,
     environment: {
       bgInner: '#211607',
@@ -171,6 +174,7 @@ const LEVELS = [
     name: 'Hydra Convergence',
     sector: 'SECTOR IV • BIO-OPTIC VAULT',
     subtitle: 'Split the emerald beam across twin mirrors while clearing the upper rhythmic shutter.',
+    parMoves: 4,
     beamColor: GAME_CONFIG.colors.emerald,
     environment: {
       bgInner: '#062119',
@@ -235,6 +239,7 @@ const LEVELS = [
     name: 'Core Singularity',
     sector: 'SECTOR V • SINGULARITY CORE',
     subtitle: 'Align mirror, splitter, and secondary reflector to pierce synchronized dual shutters.',
+    parMoves: 4,
     beamColor: GAME_CONFIG.colors.cyan,
     environment: {
       bgInner: '#130c2a',

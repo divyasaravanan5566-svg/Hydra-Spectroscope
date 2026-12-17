@@ -15,6 +15,7 @@ Redirect, reflect, and split high-energy spectral light beams across five contai
 - **2D Raycasted Optics Engine:** Fixed-timestep (`60Hz`) simulation with exact ray-segment, ray-circle, and ray-AABB collision, smooth wavefront propagation, energy attenuation, and directional chevrons.
 - **Responsive Controls:** Mouse drag (with pointer capture), scroll wheel, and full keyboard support.
 - **Procedural Web Audio:** Ambient laboratory drone, rotation ticks, splitter chimes, lock-charging tones, and completion fanfare with mute toggle and master volume slider.
+- **Chamber Telemetry:** Live move counter (`MOVES / PAR`) in the HUD and completion summary, resetting cleanly on chamber restart.
 - **Persistence:** Saves completed chambers, best times, and audio preferences in `localStorage`.
 
 ## Controls

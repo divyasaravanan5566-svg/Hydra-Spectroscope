@@ -435,6 +435,10 @@ body {
   color: var(--spec-emerald);
 }
 
+.hud-moves strong {
+  color: var(--spec-cyan);
+}
+
 .level-card {
   position: relative;
 }

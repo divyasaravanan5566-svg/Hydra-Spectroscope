@@ -11,6 +11,10 @@ class InputManager {
     this.keys = new Set();
     this.isDraggingNode = false;
     this.dragAngleOffset = 0;
+    this.dragStartAngle = 0;
+    this.dragMoved = false;
+    this._lastWheelMoveAt = 0;
+    this._lastWheelNodeIdx = -1;
     this._attached = false;
 
     this._onKeyDown = (event) => this.handleKeyDown(event);
@@ -58,6 +62,9 @@ class InputManager {
   reset() {
     this.keys.clear();
     this.isDraggingNode = false;
+    this.dragMoved = false;
+    this._lastWheelMoveAt = 0;
+    this._lastWheelNodeIdx = -1;
   }
 
   isFineAim() {
@@ -169,6 +176,7 @@ class InputManager {
         const step = event.shiftKey ? Math.PI / 36 : Math.PI / 12;
         node.angle += event.code === 'KeyE' ? step : -step;
         game.sound.playRotate();
+        game.recordMove();
       }
     } else if (event.key >= '1' && event.key <= '9') {
       if (event.repeat) return;
@@ -193,6 +201,8 @@ class InputManager {
       game.selectedNodeIndex = hitIdx;
       this.isDraggingNode = true;
       const node = game.activeLevel.nodes[hitIdx];
+      this.dragStartAngle = node.angle;
+      this.dragMoved = false;
       const dx = pos.x - node.x;
       const dy = pos.y - node.y;
       const pointerAngle = dx * dx + dy * dy >= 64 ? Math.atan2(dy, dx) : 0;
@@ -226,6 +236,10 @@ class InputManager {
             game.sound.playRotate();
           }
           node.angle = nextAngle;
+          if (!this.dragMoved && Math.abs(nextAngle - this.dragStartAngle) > 0.002) {
+            this.dragMoved = true;
+            game.recordMove();
+          }
         }
       }
     }
@@ -261,5 +275,11 @@ class InputManager {
     const step = event.shiftKey ? 0.015 : 0.06;
     node.angle += Math.sign(event.deltaY) * step;
     game.sound.playRotate();
+    const now = performance.now();
+    if (now - this._lastWheelMoveAt > 300 || this._lastWheelNodeIdx !== targetIdx) {
+      game.recordMove();
+    }
+    this._lastWheelMoveAt = now;
+    this._lastWheelNodeIdx = targetIdx;
   }
 }
